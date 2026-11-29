@@ -6,13 +6,13 @@
     {
       "id": "pokeldn-zh-hans",
       "name": "简体中文",
-      "version": "0.69.2-zh.1",
-      "description": "pokeldn 简体中文语言包（界面文案、游戏术语与文档），适配 pokeldn v0.69.2。",
+      "version": "0.69.5-zh.1",
+      "description": "pokeldn 简体中文语言包（界面文案、游戏术语与文档），适配 pokeldn v0.69.5。",
       "author": "Kyoma233",
       "api": "1.9",
-      "download": "https://github.com/Kyoma233/pokeldn-lang-zh-hans/releases/download/v0.69.2-zh.1/pokeldn-zh-hans-0.69.2-zh.1.pokeplugin",
-      "sha256": "35b5d6b890a86195ce5aabdb73a51f3af185464033355847e16d4a2f61165d3c",
-      "size": 576747,
+      "download": "https://github.com/Kyoma233/pokeldn-lang-zh-hans/releases/download/v0.69.5-zh.1/pokeldn-zh-hans-0.69.5-zh.1.pokeplugin",
+      "sha256": "8e20a0169dc6cbed77a69aa69ccfe537f9810ec1161a6ae3a2d4b5aeae643215",
+      "size": 577028,
       "homepage": "https://github.com/Kyoma233/pokeldn-lang-zh-hans"
     }
   ]
