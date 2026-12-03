@@ -22,7 +22,7 @@ macOS 保留原生窗口按钮；Windows 和 Linux 在应用标题栏中绘制�
 | 系统 | 步骤 |
 |---|---|
 | macOS | 未签名：打开一次，关闭警告，然后前往系统设置、隐私与安全性，点击“仍然打开” |
-| Windows | 解压 zip 并运行 `pokeldn.exe`，`_internal` 需放在旁边；SmartScreen：更多信息，仍然运行。无 COM 端口：[Windows USB 驱动](#windows-usb-drivers) |
+| Windows | 解压 zip 并运行 `pokeldn.exe`，`_internal` 需放在旁边；SmartScreen：更多信息，仍然运行。出现点名某个 DLL 的 “Bad Image”、状态为 `0xc0e90002`：智能应用控制拒绝了此构建中未签名的文件；该功能不能只关一部分，因此打开 Windows 安全中心、应用和浏览器控制、智能应用控制，将其关闭。无 COM 端口：[Windows USB 驱动](#windows-usb-drivers) |
 | Linux | 需要 GTK 3 和 libsecret；`sudo usermod -aG dialout $USER`（Arch 系统为 `uucp`），然后重新登录。参见 [Linux 串口](#linux-serial-ports) |
 
 ### 损坏的设置
@@ -137,7 +137,7 @@ macOS 保留原生窗口按钮；Windows 和 Linux 在应用标题栏中绘制�
 
 ### 每个游戏的训练家
 
-「每个游戏使用不同训练家」会让每款游戏各自拥有姓名、性别、语言、ID 和秘密 ID，一次编辑一款游戏；ID 按该游戏的显示方式。从未编辑过的游戏继续使用共用训练家。作为两个版本发售的游戏会分别列出每个版本（火红和叶绿、剑和盾，以及其他成对版本），因此同一游戏的两份存档可以各自保留训练家；从未编辑过的版本继续使用该游戏的训练家。当两个版本的训练家不同时，该游戏的工具会在「主持」和「加入」旁显示「你的游戏」，运行时使用所选版本的训练家。`settings.json` 用 `per_game_trainer` 保存开关，用 `game_trainers` 保存各游戏或版本中有差异的字段，并用 `played` 保存每款游戏所选的版本。`Settings.own(game)` 是某款游戏看到的训练家；`Settings.ids`、`Settings.name`、`Settings.trainer` 以及启动令牌 `{ot}`、`{tid}`、`{sid}`、`{language}`、`{gender}` 都经此读取（`tests/test_gui_catalog.py`）。对某款游戏按「找我的」会取用从该游戏读到的最新训练家。设置页会打开上次编辑的那款游戏。
+「每个游戏使用不同训练家」会让每款游戏各自拥有姓名、性别、语言、ID 和秘密 ID，一次编辑一款游戏；ID 按该游戏的显示方式。从未编辑过的游戏继续使用共用训练家。作为两个版本发售的游戏会分别列出每个版本（火红和叶绿、剑和盾，以及其他成对版本），因此同一游戏的两份存档可以各自保留训练家；从未编辑过的版本继续使用该游戏的训练家。当两个版本的训练家不同时，该游戏的工具会在「主持」和「加入」旁显示「你的游戏」，运行时使用所选版本的训练家。启动器接受 `--version` 的工具（火红和叶绿的交换（主持）和神秘礼物）会始终显示「你的游戏」，并且这是它唯一的版本选择：所选版本决定该启动器的 `--version`、构建器所用的版本及其遭遇，以及代欧奇希斯的形象，并对该游戏的所有工具生效。`settings.json` 用 `per_game_trainer` 保存开关，用 `game_trainers` 保存各游戏或版本中有差异的字段，并用 `played` 保存每款游戏所选的版本。`Settings.own(game)` 是某款游戏看到的训练家；`Settings.ids`、`Settings.name`、`Settings.trainer` 以及启动令牌 `{ot}`、`{tid}`、`{sid}`、`{language}`、`{gender}` 都经此读取（`tests/test_gui_catalog.py`）。对某款游戏按「找我的」会取用从该游戏读到的最新训练家。设置页会打开上次编辑的那款游戏。
 
 `settings.json` 位于数据文件夹中，与应用分开，因此更新不会动到它：Windows 上为 `%APPDATA%\pokeldn`，macOS 上为 `~/Library/Application Support/pokeldn`，Linux 上为 `~/.local/share/pokeldn`。手机应用将其保存在私有存储中，卸载即会清除。
 
@@ -226,7 +226,7 @@ macOS 保留原生窗口按钮；Windows 和 Linux 在应用标题栏中绘制�
 | 无法传至 Let's Go | HOME 仅从中接收宝可梦 |
 | 蛋；带有物品或 HM 招式的 火红／叶绿 宝可梦 | HOME 的 火红／叶绿 筛选 |
 | 物种或表单不存在 | 目的地的个人表 |
-| Legends Z-A 记录无法导出 | PKHeX.Core 26.10.18 无对应路由 |
+| Legends Z-A 记录无法导出 | PKHeX.Core 26.12.2 无对应路由 |
 
 盒子列出所有存入银行的宝可梦，并提供对其摘要的搜索、排序（最新、最旧、图鉴编号、名称）、
 过滤（异色、等待交易、不合法）以及选择功能，选择可同时选中多个宝可梦（长按也可触发），
