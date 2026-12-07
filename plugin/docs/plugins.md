@@ -227,7 +227,7 @@ api.add_game(Game("my-game", "My game", "Mine", "", (tool_one, tool_two)), icon=
 
 ### LDN 网络（1.7）
 
-`pokeldn.ldn.network` 使用电台的 IPv4 栈（ESP32 板或 ldnrs）加入或主持网络。
+`pokeldn.ldn.network` 使用电台的 IPv4 栈（ESP32 板或经 ldnd 的 USB Wi-Fi 适配器）加入或主持网络。
 
 ```python
 with network.join(COMM_ID, keys=args.keys, password=PASSPHRASE, name="My game") as net:
