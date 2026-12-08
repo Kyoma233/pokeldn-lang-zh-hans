@@ -565,6 +565,10 @@ ELEGOO 板子（ESP32-D0WD-V3 rev 3.1，CP2102，921600 波特率）能与零售
 
 `POKELDN_ESP32_TX_POWER` 以 dBm 限制开发板的发射功率（2 到 20）；主机以 0.25 dBm 为单位将其作为 `STA_JOIN` 与 `AP_START` 的功率字节发送，桌面应用的设置 → 发射功率也会设置它。未设置时使用驱动的最大值。自固件 1.9.3 起，站点的上限在关联前设置；更早的镜像则在 `LINK` 建立后设置。爱好者论坛报告称 ESP32-C3 Super Mini 开发板仅在 8.5 dBm 时才能与接入点关联，属于这些板子的天线故障；在 ESP32-C3 0.42 英寸 OLED 开发板上该效应尚未测量。
 
+### 无线电报告
+
+启动器在关闭它已经连上的开发板时，会根据开发板的 STATUS 计数（`pokeldn.ldn.esp32.link_report`）记录一行 `[esp32] radio report`：已发送和已丢弃的 ETH_TX 帧、碰上驱动队列已满的那些帧、平均和最差发送时间，以及对端在空中确认过的帧（`tx_acked`、`tx_unacked`）。当十分之一的发送碰上队列已满、有任何一帧被丢弃，或超过五分之一未获确认时，第二行会提示玩家移动开发板。若每一次 ETH_TX 都碰上队列已满，开发板每次要花 99 ms（100 次单 tick 重试，`radio.c` 的 `CMD_ETH_TX`），并记录 `slow command 0x08: 99 ms`；随后控制台的快照要花几十秒，控制台便会离开。
+
 ## 未解决
 
 - softAP 协商 WMM，而 Switch 主机不会；交易在有或没有 WMM 时均可完成（`POKELDN_ESP32_AP_FLAGS=2`，`AP_FLAG_NO_QOS`，清除站点的 QoS 标志）。

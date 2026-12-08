@@ -76,6 +76,8 @@ GUI 与命令行共享工具预设与宝可梦准备逻辑；游戏模块各自�
 
 低于进化等级的进化宝可梦先在 100 级测试，然后二分查找最低合法等级。朱／紫中的苹果龙仅在分散的等级合法。
 
+火红／叶绿的未知图腾，其字母由 PID 决定（`EntityPID.GetUnownForm3`），因此 PKHeX 的第三世代 personal 表只列出一种形态，而构建器按 28 种计数。七禾遗迹的栏位抽取由构建器自行完成：PKHeX 的 Method H 未知图腾生成器会忽略闪光请求，而 PKHeX 的数据把庚罗石室 1% 的栏位记为 Z，游戏里给出的却是 !（[wild_encounter.c:62](https://github.com/pret/pokefirered/blob/master/src/wild_encounter.c)）。PKHeX 的合法性检查接受这个 !。
+
 存档会清除接收到的、其原始训练家姓名、ID 和性别与自己相同的宝可梦的处理者（[交换写入接收记录的内容](za.md#what-the-trade-writes-into-a-received-record)）。PKHeX 仅在有处理者（如玛机雅娜等 HOME 赠送）且原始训练家是玩家时才采用该构建，并以原始训练家 POKELDN 和玩家作为处理者构建；「让我成为它的原始训练家」会拒绝此类文件。
 
 ### 提供选项
