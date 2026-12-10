@@ -196,6 +196,8 @@
 "board.wireless_da1d2f" = "无线"
 "board.wireless_e32r40t" = "无线，4 英寸屏幕"
 "board.wireless_e32r40t_summary" = "E32R40T 开发板的无线模块，其 4 英寸屏幕会显示每次交换和神秘礼物。"
+"board.wireless_ideaspark19" = "无线，1.9 英寸屏幕"
+"board.wireless_ideaspark19_summary" = "ideaspark ESP32 开发板的无线模块，其 1.9 英寸屏幕会显示每次交换和神秘礼物。"
 "board.wireless_szpi" = "无线，2 英寸屏幕和扬声器"
 "board.wireless_szpi_summary" = "LCKFB szpi ESP32-S3 开发板的无线模块，其 2 英寸屏幕会显示每次交换和神秘礼物，并播放音效。"
 "boards._54ef3b" = "{value0} {value1}"

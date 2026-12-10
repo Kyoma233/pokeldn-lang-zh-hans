@@ -442,6 +442,17 @@ E32R40T（作为 4.0 英寸 ESP32-32E 显示器出售）是一块经典 ESP32，
 
 面板以 3 倍显示 128x64 帧（384x192），SPI 频率 40 MHz。GPIO2 是面板的 DC，因此板子的 LED 是 GPIO17 上的蓝色。
 
+### ideaspark 开发板
+
+ideaspark ESP32 开发板带 1.9 英寸屏幕（ESP-WROOM-32 和 SPI 上的 170x320 ST7789），是一块经典 ESP32。其固件是独立构建的，`POKELDN_DISPLAY=IDEASPARK19` 在 `idf.py` 的环境中；发布版以 `pokeldn-radio-ideaspark19.bin` 提供。
+
+| signal | GPIO |
+|---|---|
+| CS, DC, SCK, MOSI, RST | 15, 2, 18, 23, 4 |
+| backlight, lit while high | 32 |
+
+面板转为横向（320x170），以 2 倍显示 128x64 帧（256x128），SPI 频率 40 MHz。它的 170 行从控制器 240 行中的第 35 行开始，除非每次命令后 CS 拉高，否则面板保持全黑。GPIO2 是面板的 DC，因此此构建没有 LED。空闲场景已在零售开发板上显示。
+
 ### szpi 开发板
 
 LCKFB szpi ESP32-S3 开发板（立创·实战派，xiaozhi 的 `lichuang-dev` 板）是一块带 2.0 英寸 320x240 ST7789 面板的 ESP32-S3-WROOM-1 N16R8，由 ES8311 编解码器驱动扬声器，还有 ES7210 麦克风 ADC、摄像头和 FT6336 触摸控制器。其固件为 esp32s3 目标上的 `POKELDN_DISPLAY=SZPI`；发布版以 `pokeldn-radio-szpi.bin` 提供。麦克风、摄像头和触摸未被使用。引脚来自 xiaozhi-esp32 的开发板文件。
@@ -577,3 +588,4 @@ ELEGOO 板子（ESP32-D0WD-V3 rev 3.1，CP2102，921600 波特率）能与零售
 - 加入板子接入点的 Scarlet 主机可以确认公告但发送无端口 2 的加入（参见 [Scarlet and Violet](sv.md#unresolved)）。
 - szpi 构建尚未在开发板上实测：它已完成构建，场景和音效可离线运行。开发板的 USB-C 是接到 ESP32-S3 自带的 USB（S3 构建使用的链路）还是桥接芯片，其公开文件中没有说明。
 - E32R40T 构建的 PWM 背光及其两种新颜色尚未在该开发板上实测。
+- ideaspark 开发板的 ESP-WROOM-32 模块上的交换尚未实测。
