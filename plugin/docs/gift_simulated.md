@@ -18,7 +18,7 @@ title: Simulated Mystery Gifts
 
 ## 礼物
 
-PKHeX.Core 内置其合法性检查已知的所有分发，每个游戏一张表；无需下载。PKHeX 服务的 `gift_events` 列出表中的宝可梦卡片（不含蛋卡和道具卡），按 `EncounterServerDate.GetDistributionWindow` 从新到旧排序，无日期的卡片排在最后。PKHeX.Core 26.12.2 包含：
+PKHeX.Core 内置其合法性检查已知的所有分发，每个游戏一张表；无需下载。PKHeX 服务的 `gift_events` 列出表中的宝可梦卡片（不含蛋卡和道具卡），按 `EncounterServerDate.GetDistributionWindow` 从新到旧排序，无日期的卡片排在最后，同一天的卡片和无日期的卡片按卡片 ID 排序。PKHeX.Core 26.12.2 包含：
 
 | 游戏 | 表 | 礼物宝可梦 | 已开放 | HOME 的 | Your OT |
 |---|---|---:|---|---|---:|

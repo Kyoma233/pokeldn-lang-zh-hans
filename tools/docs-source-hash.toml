@@ -1,8 +1,8 @@
 # sha256 of the English docs/*.md last translated into plugin/docs
 "architecture.md" = "834f8dd482ab27580a740cfe7b3e59af4aaef9527c56ec88aeb91f1f3498381a"
 "frlg_gift.md" = "efcb7179df0524c59c3845f3e2474b5f78b665a368d2e329d712b8b134773f63"
-"gift_simulated.md" = "c2b8629887e560e8dffe655cbf04c945067ef4d6efa3925891b551f04e48a14d"
-"gui.md" = "5d190f9c485f66d7ac6ed869c2b6e97a3c5a8ed6baf6f32f5b6a8bd504e91889"
+"gift_simulated.md" = "5428f49426cf05be42ab488ec7ffdf4404c73f74385001db4bc53299a2eb45c6"
+"gui.md" = "0342ba3276c601a32dff75bce7302807e5e4799d51e0b636c29e8f81162fde8b"
 "hardware_adapters.md" = "fe28baafc8bec855e4771e87e543af386455f12909a9f62d664e00263816dea6"
 "hardware_esp32.md" = "b3666edde835b69f00442ef845bb9f287d1f890ac59ec8eb013718dd0667d900"
 "lgpe_session.md" = "a3393216969b41cab6234ad5d3771a82982414a5072e30e248aaf348089cf2d3"
