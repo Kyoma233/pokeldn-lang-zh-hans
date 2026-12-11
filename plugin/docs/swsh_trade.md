@@ -285,10 +285,9 @@ RequestForcedProceed 无需 `syncCommand` 即可推进共享阶段（模拟 盾�
     POKELDN_RADIO=esp32:auto ./.venv/bin/python -u bin/swsh_connect.py --keys PROD_KEYS \
         --preset trade --save-offered offered.pk8 --capture trade.jsonl
 
-回传的快照为主机同一会话的自身快照（`--send-snapshot live`，预设默认）：三个 0x84 片段重组，训练家名、TID 与 SID 改写为 `--snapshot-name/-tid/-sid`，在主机快照重组完成后发出一次。
-`--send-snapshot FILE` 改为发送已保存的 3456 字节载荷（`--preset capture`，再经 `tools/switch/swsh_snapshot.py` 写出）。
-
-`--offer-file FILE` 将一条 `.pk8` 放入提供队伍栏位。重复使用时，按会话为每次交换排队一条记录；最后一条服务于此后所有交换，配合 `--fresh-pid` 使用新 PID，交换 N 在其阶梯结束后将 `--save-offered` 带 `-N` 写出；主机撤回的提供不写入文件。主机已提供但阶梯未结束的交换，将挂起会话至 `--hold` 后最多 `--grace` 秒（300 秒）。任一启动器上的 `--hold-after-trade SECONDS` 在最后一笔排队交换后延长运行该秒数（[离开](swsh_session.md#leaving)）。无队伍能力值的存放格式记录可交换；主机按经验值计算等级。
+若要用已保存的快照，使用 `--preset capture` 并用 `tools/switch/swsh_snapshot.py` 提取，再把结果传给 `--send-snapshot`。
+用 `--offer-file` 进行计划好的交换，用 `--save-offered` 保留主机发来的内容。无队伍能力值的存放格式记录已成功交换。
+主机按经验值计算了等级。
 
 ## 惩罚，与干净地结束运行
 

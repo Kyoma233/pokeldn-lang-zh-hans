@@ -75,70 +75,19 @@ softAP 的信标、探测响应和关联响应是在封闭的 `libnet80211.a` �
 
 ## 串口协议
 
-一帧为 `COBS(type | payload | crc32-le(type | payload))` 后跟 `0x00`；CRC 为 CRC-32/ISO-HDLC（`zlib.crc32`）。经典 ESP32 启动波特率为 115200；`BAUD` 同时切换两端波特率，板子保持该速率直到复位。在 S3 上，`BAUD` 会被确认但不改变 USB 传输速率。任何在 `0x00` 之前的内容（包括 ROM 的启动文本）都将校验失败并被丢弃。
-
-| type | 方向 | payload |
-|---|---|---|
-| `0x01` HELLO | host | 无；回复 CREDIT 0，然后 INFO。host 首先发送一个 `0x00` 以结束任何不完整的帧 |
-| `0x02` BAUD | host | u32 波特率；在旧速率下回复 RESULT，然后在 UART 排空后切换（最多 3 秒）；`open_serial` 在新速率下重试第一个 HELLO |
-| `0x03` CHANNEL | host | u8 信道；仅空闲 |
-| `0x04` STA_JOIN | host | u8 信道，6 字节 BSSID，32 字节 SSID（LDN SSID 的十六进制文本），16 字节密钥，6 字节站点 MAC（0 表示随机）；可选：u8 固定数据速率（AP_START 位 3..5 表格），u8 最大 TX 功率（单位 0.25 dBm，`esp_wifi_set_max_tx_power`，范围 8 到 84，驱动会将其限制在 61），u8 标志位：1 每帧前发送 RTS，2 重试前不发送 RTS（`esp_wifi_internal_set_rts`） |
-| `0x05` STOP | host | 无；回到空闲，密钥清除 |
-| `0x06` AP_START | host | u8 信道，6 字节 BSSID，32 字节 SSID，16 字节密钥，u8 最大站点数，u8 标志位：1 使用库存关联和 4 次握手，2 站点不使用 QoS，4 不复制每个站点数据帧的 40 字节，位 3..5 固定数据速率，`0x40` 每 1000 TU 发送信标，`0x80` 不进入混杂接收；可选的第二个标志字节：1 关闭驱动的噪声地面检查，2 其间隔为 250，4 在每个 40 字节复制的头部接收时间，8 重试限制 7 和 4，`0x10` 对除其站点良好数据帧外的每帧进行 RX_CENSUS；之后可选的最大 TX 功率（单位 0.25 dBm） |
-| `0x07` AP_KICK | host | 6 字节 MAC，u16 原因；去认证 |
-| `0x08` ETH_TX | host | 一个以太网帧，由驱动使用站点密钥或群组密钥加密。驱动队列满时每 1 毫秒重试一次，最多 100 毫秒；发送到已离开站点的帧失败并返回 `0x3015`。站点的以太网源地址必须是 LINK 中的 MAC，否则帧永远不会被确认 |
-| `0x09` RAW_TX | host | 一个无 FCS 的 802.11 帧（`esp_wifi_80211_tx`）；广告 |
-| `0x0A` SNIFF | host | u8 信道，6 字节 MAC；与其相关的所有管理和数据帧，以及信道上的所有动作帧（LDN 广告将网络键入控制台移动到的网络），完整地作为 RX_SNIFF；MAC ff:ff:ff:ff:ff:ff 将信道上的所有帧作为 RX_CENSUS 发送 |
-| `0x0B` STATUS | host | 无；回复 STATUS |
-| `0x0C` BENCH | host | u32 字节数，u16 消息大小（8 到 1600）；RESULT，然后尽可能快发送 BENCH 消息 |
-| `0x0D` LED | host | u8 模式，u8 峰值亮度，u16 周期毫秒（0：模式默认），u16 持续时间毫秒（0：直到下一个 LED）；RESULT |
-| `0x0E` DISPLAY | host | 一个屏幕命令（参见 [The screen](#the-screen)）；RESULT `0x105` 表示无屏幕 |
-| `0x0F` ALIVE | host | 无，无回复；使能 [the host watchdog](#the-host-watchdog)；仅发送到固件 1.4.0 及更高版本 |
-| `0x10` BEACON | host | u8 操作：0 WRITE 将 u32 偏移量和字节写入暂存缓冲区，1 COMMIT u16 长度（检查并存储暂存的镜像），2 ERASE，3 START，4 QUERY（回复 BEACON）；其他操作回复 RESULT。固件 1.8.0 及更高版本（参见 [Portable beacon](#portable-beacon)） |
-| `0x81` INFO | board | u8 协议版本（1），6 字节站点 MAC，6 字节 AP MAC，u8 芯片修订号，文本 |
-| `0x82` RESULT | board | u8 命令，i32 `esp_err_t` |
-| `0x83` LOG | board | 文本 |
-| `0x84` RX_MGMT | board | u8 信道，i8 RSSI，一个无 FCS 的帧：一个 LDN 动作帧；在主机时，还包括一个管理帧到板子的 BSSID，一个数据帧到它的前 40 字节，以及一个站点的无 DS 广播帧 |
-| `0x85` RX_ETH | board | 驱动解密的以太网帧 |
-| `0x86` LINK | board | u8 是否连接，u16 原因，6 字节 MAC；原因 `0xFFFF` 表示 15 秒内无关联，`0xFFFE` 表示密钥被拒绝 |
-| `0x87` STA_JOINED | board | 6 字节 MAC，u8 AID，i8 密钥安装结果，u8 端口已打开 |
-| `0x88` STA_LEFT | board | 6 字节 MAC，u16 原因 |
-| `0x89` STATUS | board | 文本计数器（见下文）；在主机时无需请求，每 2 秒发送一次，由主机每 5 秒轮询一次以写入跟踪 |
-| `0x8A` BENCH | board | u32 序列号和负载字节数；最后一个携带序列号 `0xFFFFFFFF` 和板子花费的 u32 微秒数 |
-| `0x8B` CREDIT | board | u32 自上一个 HELLO 之后 host 读取并处理的字节数，从分隔符后的字节开始计数；在 HELLO 时发送，每 1024 字节发送一次，线路空闲时和空闲期间每 100 毫秒发送一次，位于任何排队消息之前 |
-| `0x8C` RX_SNIFF | board | u8 信道，i8 RSSI，u8 `sig_mode`（0 旧式，1 HT），u8 旧式速率码（`wifi_phy_rate_t`），u8 HT MCS，第 7 位表示 40 MHz，一个无 FCS 的帧；同时发送信道上的每个 10 字节 ACK |
-| `0x8D` TX_DONE | board | 驱动发送一帧的 TX 完成，站点或接入点：u32 板子时间微秒，u32 自 ETH_TX 完成以来微秒（如果没有则为全 1），u8 被对等方无线电确认，u8 接口，u16 长度，帧的前 24 字节（其 802.11 头） |
-| `0x8E` BUTTON | board | 一个 BOOT 按下，去抖动 30 毫秒：u32 板子时间微秒，u16 自启动以来按下次数；host 打印 `BOOT button, mark N`，跟踪记录它 |
-| `0x8F` RX_CENSUS | board | 每接收到的帧，包括 FCS 失败和控制帧：u32 接收时间微秒，i8 RSSI，i8 噪声地面，u8 `rx_state`（0 表示良好），u8 数据包类型（0 管理，1 控制，2 数据，3 其他），u8 `sig_mode`，u8 速率码，u8 MCS，第 7 位表示 40 MHz，u16 `sig_len`（含 FCS），帧的前 16 字节 |
-| `0x90` BEACON | board | u8 镜像已存储，u8 正在运行，u8 分片数，u16 镜像长度，u32 镜像 CRC-32（`zlib.crc32` 计算整个镜像） |
+[主机编解码器](https://github.com/Decryptu/pokeldn/blob/main/pokeldn/ldn/esp32.py)与固件的
+[分帧](https://github.com/Decryptu/pokeldn/blob/main/firmware/esp32/main/wire.c)和[命令处理](https://github.com/Decryptu/pokeldn/blob/main/firmware/esp32/main/radio.c)
+定义了串口接口。CI 会检查两端的数字 ID。
 
 `rx_state` 98 表示双流 HT（MCS 8 到 15），单流 ESP32 永远不会解码；65 表示任何其他调制方式的损坏帧。
 
-| STATUS 计数器 | 计数内容 |
-|---|---|
-| `tx_acked`, `tx_unacked` | 驱动的 TX 完成结果 |
-| `tx_eth`, `tx_eth_failed`, `tx_eth_retried` | ETH_TX 发送、失败和发现驱动队列满的调用次数 |
-| `tx_queued_max_us`, `_total_us`, `_n`, `_pending` | ETH_TX 到 TX 完成，匹配 TX_DONE |
-| `wire_dropped`, `wire_rx_bad` | 板到 host 的消息丢弃；host 命令 COBS 或 CRC 校验失败 |
-| `uart_fifo_ovf`, `uart_buffer_full`, `uart_overflow` | 128 字节硬件 FIFO 和 16 KB 环溢出，以及它们的总和 |
-| `uart_frame_err`, `uart_events_full` | 帧格式、奇偶校验和中断事件；UART 事件队列满的 tick 数（计数器可能低估） |
-| `read_max_us`, `write_max_us`, `handler_max_us`, `handler_max_type` | 最长 host-link 读取周期（含 20 毫秒超时），写入器等待，以及带其类型的命令 |
-| `heap_min`, `queue_max`, `refused_heap`, `refused_queue` | 最小剩余堆，最深的发送队列，在堆底和满队列时拒绝的消息 |
-| `tx_eth_max_us`, `tx_eth_total_us`, `tx_eth_slow` | `esp_wifi_internal_tx` 中的 ETH_TX，包括重试：最长时间、总和、超过 5 毫秒的计数 |
-
-以太网类型 `0x88B7` 的帧是 LDN 认证；`esp32_wlan` 将它们转换为 LDN 库的 `CustomFrameEvent`。所有其他以太网帧都发送到 L2 端口，由 `POKELDN_L2=tap|userspace` 选择：
-
-| 端口 | 位置 | 发射器的套接字 |
-|---|---|---|
-| `userspace_ip` 栈 | 默认，所有平台 | `userspace_ip.udp_socket` 和 `packet_socket` |
-| 内核 TAP，命名为接口 | Linux，仅 `POKELDN_L2=tap` | 内核套接字，`SO_BINDTODEVICE` 和 `AF_PACKET` 不变 |
-| `MemoryPort` | 测试 | 无 |
-
-创建 TAP 需要 `CAP_NET_ADMIN`。
+[链路报告](#radio-report)会解读开发板的计数器。Linux 可以在具备 `CAP_NET_ADMIN` 的情况下使用
+`POKELDN_L2=tap`。内置的用户态协议栈是默认选项。
 
 ### The host watchdog
 
-host 每秒发送一次 ALIVE（`esp32.ALIVE_EVERY`）到固件 1.4.0 及更高版本。第一个在 HELLO 之后的 ALIVE 使能看门狗；HELLO 关闭它，因此从不发送 ALIVE 的 host 永远不会被监视。已使能后，5 秒内（`HOST_SILENT_US`）未读取到 host 命令的非空闲板子将执行 STOP 的清理操作：接入点停止信标广播，其站点断开；然后它会丢弃所有发往 host 的消息，未被计数，直到 host 再次发送命令；否则每个排队的消息都会花费 500 毫秒的写入时间，一次 `wire_dropped` 和一次恒定的 `flash3` 点亮 LED。在 FireRed 交易房间中杀死 host 时，控制台显示 2318-0006，后续的 JOIN 搜索列出没有 host。
+在火红交换房间中主机进程被终止时，开发板的看门狗会关闭网络。
+主机会显示 2318-0006，之后的 JOIN 搜索不会列出任何主机。
 
 ## 便携信标
 
@@ -155,33 +104,14 @@ HELLO、CHANNEL、SNIFF、STA_JOIN、STOP 和 AP_START 会结束它；被看门�
 `tests/test_esp32_beacon.py` 编译 `advert.c` 并逐字节比较其帧与 LDN 库的帧，
 适用于协议 1 和 3。
 
-| 偏移 | 大小 | 字段（小端） |
-|---|---|---|
-| 0 | 4 | `PKSA` |
-| 4 | 1 | layout，1 |
-| 5 | 1 | kind，1（一次广告周期） |
-| 6 | 2 | 图像长度，含 CRC |
-| 8 | 1 | channel |
-| 9 | 6 | BSSID |
-| 15 | 32 | SSID，如 AP_START 所取 |
-| 47 | 16 | data key |
-| 63 | 1 | max stations |
-| 64 | 16 | advertise key |
-| 80 | 40 | 广告头部：network id、version、format、u16 BE size、u32 BE nonce |
-| 120 | 2 | `interval_ms`，20 至 1000 |
-| 122 | 2 | `dwell_ms`，至少为 `interval_ms` |
-| 124 | 1 | fragments，1 至 8 |
-| 125 | 1 | screen commands，0 至 4 |
-| 126 | 2 | zero |
-| 128 | | 每分片 u16 长度及广告的明文；每屏幕命令 u16 长度及 DISPLAY payload |
-| end | 4 | `zlib.crc32` 先于它的所有内容 |
+[图像编解码器](https://github.com/Decryptu/pokeldn/blob/main/pokeldn/ldn/portable.py)与[固件读取器](https://github.com/Decryptu/pokeldn/blob/main/firmware/esp32/main/advert.c)
+定义了存储格式。
 
-图像保存为其单一网络派生的 advertise 和 data keys，绝不保存 `prod.keys`。
-图像最大为 12288 字节。固件 1.9.1 上的 XIAO ESP32S3，在上电后独自运行，
-将一张剑神秘礼物宝可梦发送给零售剑版。从固件 1.9.1 开始，
-存储的图像在板子响应其第一条命令之前从 NVS 中读取；
-1.9.0 在端口打开后立即收到 BEACON QUERY 时回答“none stored”。
-一块插在电脑 USB 上但没有打开应用程序的板子，会像在充电器上一样启动信标。
+图像只包含为其网络派生的密钥。固件 1.9.1 上的 XIAO ESP32S3
+在独自上电后，向零售剑版送出了一只神秘礼物宝可梦。固件 1.9.0
+在端口打开后立即查询时报告“none stored”。1.9.1 版会在应答前
+读取存储的图像。一块插在电脑上但应用未打开的开发板，
+会像在充电器上一样启动信标。
 
 ### 主机图像
 
@@ -549,14 +479,13 @@ S3、C3 和 C6 使用相同的 COBS、CRC 和 CREDIT 协议，通过 USB Serial/
 
 ## 运行
 
-`POKELDN_RADIO=esp32:<port>` 将每个启动器的 `ldn` 调用路由到板子。`esp32:auto` 选择唯一存在的 USB 串口端口，并拒绝在多个端口间选择（因为打开端口可能会重置板子）。每个进程只打开一次端口，释放 DTR 和 RTS 信号；macOS 上的 CP2102 板子在打开时会重置，无论如何。一个不会重置的板子会保留之前的 `BAUD`，因此主机会依次尝试 115200、`POKELDN_ESP32_BAUD`、921600 和 1500000 波特率后，再切换到请求的速率。
-在 Windows 上，COM 端口独占打开（`PermissionError(13, 'Access is denied.')`），因此启动器会在重试前关闭静默板子的端口，中途拔掉板子会以 `[esp32] The board disconnected from USB` 结束。使用 CP2102，仅断言 RTS 会使 EN 保持低电平，板子保持静默。处于 ROM 下载模式的板子永远不会响应 HELLO。
+设置 `POKELDN_RADIO=esp32:<port>`，或在只连接一块 USB 串口开发板时使用 `esp32:auto`。
+开发板无需 root 即可运行，并可连接 2.4 GHz 上的主机。用 `POKELDN_ESP32_TRACE=FILE` 记录
+串口跟踪。
 
-在板子上，启动器跳过所有 nl80211 步骤（`--phy auto` 解析为 `esp32`），不需要 root 权限，也不注入信标；加入者的 `--mac` 成为板子站点的地址。托管在 5 GHz 的控制台无法被到达。
-
-`POKELDN_ESP32_TRACE=FILE` 追加每条串口消息，一行一条：Unix 时间、`>`（主机）或 `<`（板子）、类型和十六进制负载。
-
-`tools/ldn/esp32_first_contact.py` 检查新板子（`--flash` 写入构建，然后 HELLO、STATUS、一次空闲扫描统计每个信道的 LDN 动作帧，以及 `--keys` 的解密扫描）；`tools/ldn/esp32_sniff.py` 运行第二个板子作为嗅探器；`tests/test_esp32.py` 在两个模拟板子上运行 LDN 主机和站点（`pokeldn.ldn.esp32_sim`）。CH9102 或 CH343 桥接器枚举为 CDC ACM（`/dev/ttyACM0`，`/dev/cu.usbmodem*`）。
+macOS 上的 CP2102 开发板在端口打开时会复位，即使已释放 DTR 和 RTS。仅断言 RTS
+会使 EN 保持低电平。处于 ROM 下载模式的开发板保持静默，Windows 会以独占方式打开 COM 端口。
+CH9102 或 CH343 桥接器枚举为 CDC ACM（`/dev/ttyACM0`，`/dev/cu.usbmodem*`）。
 
 ### 无法解调 OFDM 的板子
 
@@ -564,7 +493,7 @@ S3、C3 和 C6 使用相同的 COBS、CRC 和 CREDIT 协议，通过 USB Serial/
 
 ## 按板子的交易
 
-ELEGOO 板子（ESP32-D0WD-V3 rev 3.1，CP2102，921600 波特率）能与零售 Switch 2 主机在所有游戏中交易，无论是作为站点还是接入点，并能发送 FireRed 和 Sword 的神秘礼物。XIAO ESP32C3、ESP32C6（陶瓷天线）和 ESP32S3 能完成 FireRed 交易（两种角色）和 Sword 主机交易，C6 也能完成 Scarlet 主机交易；Windows 上的 ESP32-S3 能完成 FireRed 加入者交易（参见 [PR 2](https://github.com/Decryptu/pokeldn/pull/2)）。[Android 应用](../examples/android/README.md) 通过 XIAO ESP32C6 在 51.1 个父槽位托管 FireRed，前提是将其 Python 线程绑定到一个性能核心。
+ELEGOO 板子（ESP32-D0WD-V3 rev 3.1，CP2102，921600 波特率）能与零售 Switch 2 主机在所有游戏中交易，无论是作为站点还是接入点，并能发送 FireRed 和 Sword 的神秘礼物。XIAO ESP32C3、ESP32C6（陶瓷天线）和 ESP32S3 能完成 FireRed 交易（两种角色）和 Sword 主机交易，C6 也能完成 Scarlet 主机交易；Windows 上的 ESP32-S3 能完成 FireRed 加入者交易（参见 [PR 2](https://github.com/Decryptu/pokeldn/pull/2)）。[Android 应用](https://github.com/Decryptu/pokeldn/blob/main/examples/android/README.md) 通过 XIAO ESP32C6 在 51.1 个父槽位托管 FireRed，前提是将其 Python 线程绑定到一个性能核心。
 
 加入板子接入点的 FireRed 主机接受其零长度隐藏 SSID、速率顺序、能力字段 `0x0431` 和 WMM 元素，并发送一次关联请求：监听间隔 10，SSID 作为 32 个十六进制字符，速率 `02 04 0b 16 0c 12 18 24` 和 `30 48 60 6c`，功率能力 `00 14`，RSN 能力 `0x0000`，WMM 信息元素，厂商元素 `00 22 aa 10 01 02`。其首次广播需要固件的转发（参见 [A station's broadcasts](ldn.md#a-stations-broadcasts)）。
 

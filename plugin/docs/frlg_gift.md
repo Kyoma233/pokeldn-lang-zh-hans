@@ -27,25 +27,6 @@ nav_order: 2
 - 区块传输无确认：除非接收端槽位为 `RECV_STATE_READY`，否则 `SEND_BLOCK_INIT` 被忽略 [link_rfu_2.c:1146]。`MysteryGiftTiming.inter_block_gap_frames` 为 36；区块丢失会导致主机永久等待。客户端跨多帧处理的载荷会占用槽位那么久：服务端发送此类消息时带上 `after`，即主机发完最后一个区块后仍保持忙碌的帧数。下一条消息的头部区块可能落在该时段内；宿主会扣住第二个区块，直到主机空闲。
 - 主机发送时的停顿遵循 [镜像规则](frlg_link.md#row-one-of-the-parents-table-is-the-consoles-own-command-mirrored-back)。
 
-### 模块
-
-除另有说明外，均位于 `pokeldn/frlg/gift/`：
-
-| 文件 | 职责 |
-|---|---|
-| `mg_link.py` | 成帧：6 字节 `{ident, crc, size}` 头部区块 + ≤252 字节分片 |
-| `mg_script.py` | 客户端脚本汇编器、反编译项目的内置脚本、`MysteryGiftLinkGameData` 读取器 |
-| `mg_server.py` | 服务端脚本解释器 (`SVR_*`) |
-| `host_mystery_gift.py` | 主机引擎：`tick()` → 父级 `gSendCmd`，`feed_child_slot()` ← 子级行 |
-| `host_mg_app.py` | 基于主机运行时的应用钩子 |
-| `wonder_card.py` | 逐字节精确的时拉比与三圣兽卡片／RAM 脚本构建器 |
-| `stamp_rally.py` | 集印卡、印章、激活封装、投递脚本 |
-| `gift_composer.py` | 动作定义、光标状态校验、RAM 脚本编译器 |
-| `gift_registry.py` | 目录 |
-| `gift_to_bin.py` | 面向外部第三世代神秘礼物工具的 `.bin` 导出器 |
-| `pokeldn/frlg/save/save_inject.py` | 带卡片、RAM 脚本与扇区校验和的存档礼物写入 |
-| `bin/frlg_mg_host.py` | CLI 入口 |
-
 ## 运行方法
 
     (对方) 神秘礼物 -> 神秘卡片 (接收) -> 好友 (Ami)，停留在搜索画面
@@ -332,28 +313,9 @@ MEWTWO_GIFT = WonderGift(
 )
 ```
 
-`WonderGift.delivery` 使用 `delivery`；`StampSlot.delivery` 与 `StampRallySpec.completion` 使用 `pre_stages` 与 `post_stages`。编译器从 `VAR_MYSTERY_GIFT_1` 恢复阶段，成功时设置 `FLAG_MYSTERY_GIFT_DONE` 与领取标志；`GiftSpec(repeatable=True)` 重置游标。
-
-### 阶段与条件
-
-每个 `DeliveryStage` 是一个检查点；切勿在同一阶段放两个可能失败的奖励（`GiveItem`、`GivePokemon`、`GiveEgg`）。携带招式的 `GiveEgg` 需要队伍空位。`GiveRandomEgg(eggs)` 通过跳转表随机选取一个（十五个四招式蛋放入 944 字节）。`condition=`（`VarEquals`、`FlagSet`、`Not`、`AllOf`、`AnyOf`）跳过阶段但推进游标；`RequireSpecialResult(...)` 失败即停止，不推进游标。
-
-```python
-DeliveryStage(ShowSprite(142, RelativeToPlayer(dx=1)),
-              condition=VarEquals(0x4031, 0))  # VAR_STARTER_MON == 妙蛙种子
-DeliveryStage(RequireSpecialResult(SPECIAL_HAS_ALL_KANTO_MONS, 1, "Finish the KANTO POKEDEX first."),
-              GivePokemon(251, level=50))
-```
-
-`SetVar`（`setvar` 0x16）与 `AddVar`（`addvar` 0x17）接受存档变量 0x4000..0x40FF 与特殊变量 0x8000..0x8011。
-
-### 对战
-
-`BattleLegendary` 发出 `setwildbattle`、`special StartLegendaryBattle`、`end`，无 `waitstate`（[RAM 脚本可能无法从对战返回](frlg_rng.md#a-ram-script-may-not-come-back-from-a-battle)）；`BattlePokemon` 发出 `dowildbattle`。两者均结束其阶段。印章槽路径中拒绝对战，除非作为条件终止的替代分支。
-
-### 分享
-
-`GiftSpec.shareable` 设置卡片的 `sendType`："never"、"once"（接收者的副本变为不可分享）或 "always"。
+编译器会为每个完成的阶段设置检查点。对可能失败的奖励，例如一只宝可梦和一件道具，
+请使用单独的阶段。这样队伍或背包已满时可以停止投递，而不会
+重复发放奖励。带条件的阶段可以被跳过。
 
 ### 宿命相遇标记
 
@@ -370,7 +332,6 @@ from pokeldn.frlg.gift.gift_registry import GIFT_REGISTRY
 GIFT_REGISTRY.register_definition(MEWTWO_GIFT)
 ```
 
-注册会验证并编译：卡片文本与标志、计划结构、动作范围、游标边界、唯一印章、对战位置、指针与 995 字节 RAM 脚本限制，错误会给出路径（`example-rally.event.slots[1].delivery.post_stages[0].actions[1]: ...`）。
 
 ## 静态工具
 

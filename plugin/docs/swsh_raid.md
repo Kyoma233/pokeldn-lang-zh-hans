@@ -133,19 +133,7 @@ den 主机的 BossPokemon 是某一种子的团体战掷点结果 [PKHeX RaidRNG
 
 `bin/swsh_host.py --raid-boss PK8 --raid-console-serves` 主持一个宝可梦盾版.den 房间，由控制台从其 Y-Comm 列表加入 (`pokeldn/swsh/raid_host.py`)。广告和快照是模拟的盾版.den 主机的，带有全新的站点配置文件、团体名称和无账户 ID (`pokeldn/swsh/data/raid_advert.bin`, `raid_snapshot.bin`; `--advert` 和 `--snapshot` 替换它们)。`--raid-boss` 接受任意 PK8 并传入 `raid.boss_record`。主机的快照在客机之前发出。`--raid-reward ITEM:COUNT` 填充 Rewards，`--raid-seed` 填充 BattleSeed；主机拒绝广告.den 插槽在其等级下不提供的行，并打印该插槽提供的内容。
 
-该应用的 Max Raid (Host) 工具使用这些标志配合一个 boss（或基础.den 所持的 Wild Area Event boss，`raid_event.hostable`），玩家的宝可梦和最多 15 个奖励行；若无行，则主机提供.den 插槽自己的奖励。其奖励编辑器仅提供 boss 所广告.den 插槽的物品 (`raid.boss_den`, `pokeldn.app.raid_rewards.swsh_den`)，并固定 bonus 物品的数量。
-
-使用 `--raid-console-serves` 时，加入的控制台承担战斗，主机作为客户端 1 应答 (`raid_battle.Master`)：
-
-| step | the host |
-|---|---|
-| BattleStart | lists the console first, so the console's client id is 0 |
-| 0x7C port 0 | sends ping; answers the console's ping and pingSynced |
-| framework objects | publishes object 0 = its own ServerVersion record, object 1 = the console's |
-| 0x7C port 0 | sends its own ServerVersion (client id 1) |
-| base 20000 | publishes the counter and its own body, 0000 / 00000100, then 0100 / 01000100, 01000200, 0200 / 02000200, each once the console mirrors the last body |
-| object 8 | the console publish it (24 bytes, a seed); the host answers EmptyCommand (10000 field 1) |
-| battle commands | answered as a guest answers them, the action naming the host's Pokemon's first move |
+桌面版的**Max Raid (Host)**工具会把奖励筛选为所选巢穴槽位的奖励。
 
 一位零售剑版通过这种方式完成了整个团体战，赢得了胜利并收到了主机的 Rewards，然后发送了 mesh 离开请求。
 

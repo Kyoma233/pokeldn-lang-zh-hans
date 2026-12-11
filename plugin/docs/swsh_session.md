@@ -22,12 +22,7 @@ nav_order: 1
 
 ## 读取卡带
 
-    ./.venv/bin/python tools/switch/xci_read.py <the.xci> --keys prod.keys --type Program
-    ./.venv/bin/python tools/switch/xci_read.py <the.xci> --nca 87e41bc8 --exefs 0 --extract main
-    ./.venv/bin/python tools/switch/nso_read.py main
-    ./.venv/bin/python tools/switch/rtti_names.py main.bin 0x1900fc0 --rodata 0x1901000:0x24da168
-
-`main` 的文本段为 0..0x1900fc0，rodata 段到 0x24da168，data 段到 0x2635f38。方法：[逆向工程 Switch 标题](switch_re.md)。
+对本卡带使用 [Switch 提取流程](switch_re.md#from-an-xci)，Program NCA 为 `87e41bc8`。盾版解压后的 `main` 中，文本段到 `0x1900fc0`，rodata 段到 `0x24da168`，data 段到 `0x2635f38`。
 
 `/bin/message/<Language>/common/*.dat` 使用第 6/7/8 代消息容器：第 *n* 行的键从 `0x7C89 + n * 0x2983` 开始，每字符左旋 3 位（每行以 `0x0000` 结尾）。`.tbl` 是一个 `AHTB` 索引，第 *i* 个条目对应第 *i* 行。
 
@@ -221,6 +216,5 @@ LAN 模式下的一个连接交换搜索发送两种浏览：
 
 ## 操作说明
 
-- 永远不要在现场使用 `--verbose`；使用 `--capture FILE`。
 - 控制台的信道在会话之间变化（已观察到 1 和 6）；扫描会保持最忙的信道（[信道](ldn.md#channels)）。
 - `0x2D0`（分配在 `0x006a970c`、`0x006a9740`）是会话单例的大小（`0x006b4410`，全局 `main+0x02616758`），一个与神秘卡片无关的 720 字节结构体。

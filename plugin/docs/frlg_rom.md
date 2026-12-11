@@ -125,13 +125,6 @@ while (MEventScript_Run(&ret));
 - `setrecordmixinggift` 和 `enableresetrtc` 各调用一次 `SetIncompatible`，并停止链 [mystery_event_script.c:227, :291]。作曲器会拒绝它们。
 - `addrareword` 和 `setenigmaberry` 在游戏中不可见；从存档中读取它们：`additionalPhrases`（SaveBlock1 + 0x2F10，多一个轻松聊天词语）和 `enigmaBerry`（+0x30EC）。它设置的 `VAR_ENIGMA_BERRY_AVAILABLE` 在 FRLG 中没有其他地方读取。
 
-## 接线方式
-
-- `pokeldn/frlg/rom/mystery_event.py`：操作码、汇编器、反汇编器（`describe`）以及 `run()`，即离线客户端使用的模拟器。
-- `pokeldn/frlg/gift/mg_script.py`：`CLIENT_SCRIPT_SAVE_CARD_AND_MEVENT`（未持有卡片：卡片、配送脚本、事件）、`CLIENT_SCRIPT_RUN_MEVENT`（已持有卡片：仅事件，不丢弃任何东西）、`CLIENT_SCRIPT_MEVENT_DONE`（共享的成功结尾）。
-- `pokeldn/frlg/gift/mg_server.py`：`SCRIPT_SEND_MYSTERY_EVENT` 带 `SVR_LOAD_MEVENT` 和 `SVR_READ_MEVENT_STATUS`；状态会落到 `server.mevent_status` 和主机日志中。
-- `pokeldn/frlg/gift/gift_composer.py`：`WonderGift.mevent` 验证汇编后的字节。
-
 # 原生 ARM 代码
 
 ```c
@@ -160,24 +153,8 @@ static u32 Client_RunBufferScript(struct MysteryGiftClient * client)
 本应用的神秘礼物构建器使用同一工具链
 （`pokeldn/frlg/rom/custom_code.py`）汇编 ARM 源码，或直接获取原始 `.bin`，并在发送前于模拟控制台上运行。`.pokegift` 文件包含编译后的 ARM 字节码、卡带目标和响应设置。[神秘礼物文件](gifts.md#console-code)说明了打包与分享方式。
 
-- `asm/*.s`，每个负载一个 ARM 源文件，由 `scripts/gen_buffer_scripts.py` 汇编到已提交的
-  `pokeldn/frlg/rom/buffer_payloads.py`；`tests/test_buffer_script.py` 会在安装了
-  `arm-none-eabi-as` 时重新汇编并比较。
-- `pokeldn/frlg/rom/buffer_script.py`：注册表、校验，以及 `emulate()` / `emulate_repeating`，
-  它们在 unicorn 下按 GBA 内存映射运行负载，并传入控制台的三个参数；发生错误或从不返回 1 的
-  负载永远不会发送出去。
-- `pokeldn/frlg/gift/mg_script.py`：`CLIENT_SCRIPT_RUN_BUFFER`（接收、运行、加载返回通道、
-  发送、接收下一个脚本）和 `CLIENT_SCRIPT_BUFFER_SUCCESS`。
-- `pokeldn/frlg/gift/mg_server.py`：`SCRIPT_RUN_BUFFER_SCRIPT`。没有卡片提示，也没有丢弃提示；
-  已持有的神秘卡片会保留。
-- 两个模拟控制台均独立依据反编译编写，并以逐帧重入的方式执行负载：
-  `pokeldn/frlg/gift/mg_client.py` 和 `tests/test_mystery_gift_flow.py` 中的
-  `ConsoleClientModel`。
-
-每次都先离线：
-
-    ./.venv/bin/python -m pytest tests/test_buffer_script.py -q
-    ./.venv/bin/python -m pytest tests/test_mystery_gift_flow.py -q
+`tests/test_buffer_script.py` 与
+`tests/test_mystery_gift_flow.py` 中的离线测试会检验负载汇编与模拟控制台。
 
 在硬件上，控制台会等待神秘礼物 -> 神秘卡片 -> 朋友，然后加入主机。在下面的运行命令中，`HOST`
 代表

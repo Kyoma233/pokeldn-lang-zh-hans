@@ -36,7 +36,9 @@ python bin/swsh_gift_host.py --keys C:\Switch\prod.keys --species 25 --level 25
 
 空参数选用 `\\.\pipe\ldnd`；冒号后可跟其它管道名（ldnd 的 `--socket`）。`POKELDN_LDND_WAIT` 是运行等待管道出现的秒数。
 
-ldnd 同一时间只服务一个连接，并保留某次运行创建的接口：下一次运行会复用或替换它们，并移除该适配器上先前运行留下的其它接口。加入方站点的 IP 流量经 pokeldn 的用户态 IPv4 栈传递，桥接到站点接口的数据包套接字；pokeldn 通过 nl80211 关闭站点的 802.11 节能，和在 Linux 网卡上用 `iw` 一样。主持使用与 Linux 网卡相同的 AP、monitor 和 `ldn-tap` 安排，因此下方的[主机模式](#host-modes)同样适用于 ldnd 下的这些驱动。启动器侧关联至少允许 90 秒，因为 USB 驱动首次设置大约可能需要 30 秒。
+该工具会复用或替换先前 ldnd 运行留下的接口。主持遵循
+与 Linux 驱动相同的[主机模式](#host-modes)。USB 驱动在关联前
+大约可能需要 30 秒来完成设置。
 
 离线测试通过其线格式驱动脚本化的 ldnd。带零售主机的 Windows 适配器在此后端尚未测试。
 

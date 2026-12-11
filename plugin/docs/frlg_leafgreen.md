@@ -10,33 +10,14 @@ nav_order: 6
 
 ## 实测地址
 
-| 符号 | 叶绿 | 火红 |
-|---|---|---|
-| `gDecompressionBuffer` | 0x0201C000 | 相同 |
-| 神秘礼物调用点 | 0x08148C50 | 0x08148C74 |
-| `Random` | 0x080486B0 | 相同 |
-| `SeedRng` | 0x080486D0 | 相同 |
-| `gRngValue` | 0x03004220 | 相同 |
-| `gPlayerParty` | 0x02024280 | 相同 |
-| `gPlayerPartyCount` | 0x02024025 | 相同 |
-| `gEnemyParty` | 0x02024028 | 相同 |
-| `gSpeciesInfo` | 0x0824CDD8 | 0x0824CDFC |
-| `CreateMon` | 0x08041150 | 相同 |
-| `sEasyChatGroups` | 0x083E353C | 0x083E3700 |
-| `gSpecialVar_0x8000` | 0x020370B4 | 相同 |
-| `gSpecialVars` | 0x08163984 | 0x081639A8 |
-| `gSaveBlock1Ptr` | 0x03004228 | 相同 |
-| `gSaveBlock2Ptr` | 0x0300422C | 相同 |
-
-`rom_map.LEAFGREEN` 保存这些地址及其证据；`rom_map.leafgreen(symbol)` 会在表中没有该符号时抛出异常。每个 IWRAM 和 EWRAM 地址都相同；每个 0x080486C8 以上的 ROM 地址都不同。新的 ROM 符号必须实测，绝不要预测。
+[ROM 映射](https://github.com/Decryptu/pokeldn/blob/main/pokeldn/frlg/rom/rom_map.py)
+记录了每个实测符号及其证据。法文版之间的 IWRAM 与 EWRAM 地址相同。使用新的 ROM 符号前请先实测。
 
 ## 按区域划分的差值
 
-火红到叶绿的偏移是分段常量的，而且不是单调的：
-
-    +0x0   -0x2C   -0x28   -0x24   -0x20   -0x1C4   -0x124C   -0x1240   -0x12D8
-
-`rom_map.leafgreen_guess(firered_address)` 在已测量段内给出答案，并拒绝空白间隙。`pokeldn/frlg/rom/leafgreen_twins.py` 保存了 738 个已测量配对（约 200 个已命名函数）；`leafgreen_twins.leafgreen(address)` 在有配对时精确回答，否则回退到猜测。
+火红到叶绿的偏移是分段常量的，而且不是单调的。
+`rom_map.leafgreen_guess` 会拒绝实测段之间的间隙，
+`leafgreen_twins.leafgreen` 在有实测配对时优先使用配对。
 
 ### 分叉区间
 

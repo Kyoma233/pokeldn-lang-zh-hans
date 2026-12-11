@@ -45,7 +45,7 @@ search_exclude: true
 | 变化山洞传闻 | 1003 | 山洞的九张野生表中的下一张 |
 
     POKELDN_RADIO=esp32:auto ./.venv/bin/python -u bin/frlg_mg_host.py --live --version emerald \
-        --gift-file old-sea-map.pokegift --keys "$HOME/Documents/Switch/23.0.0 keys/prod.keys"
+        --gift-file old-sea-map.pokegift --keys PROD_KEYS
 
 其他预设为火红版提供的神秘卡片与活动宝可梦（[火红版的礼物](frlg_gift.md#cards-every-gba-title-shares)），在 `EMERALD_RULES` 下编译：`wonder_card_events.gba_cards(EMERALD_RULES)` 替入绿宝石的卡片统计 special（392）、`EnableNationalPokedex`（499）与 `FLAG_SYS_NATIONAL_DEX`（`0x896`）。
 
@@ -56,7 +56,7 @@ search_exclude: true
 `--gift event-pokemon --event-pokemon NAME` 在绿宝石数值下发送火红版的活动卡片（[活动宝可梦](frlg_gift.md#event-pokemon)）。绿宝石的神秘事件 VM（`CLI_RUN_MEVENT_SCRIPT`）运行相同的 `givepokemon`，偏移量相对于接收缓冲区，因此单一 `emerald` 变体适用于所有绿宝石卡带。
 
     POKELDN_RADIO=esp32:auto ./.venv/bin/python -u bin/frlg_mg_host.py --live --version emerald \
-        --gift event-pokemon --event-pokemon "WISHMKR Jirachi" --keys "$HOME/Documents/Switch/23.0.0 keys/prod.keys"
+        --gift event-pokemon --event-pokemon "WISHMKR Jirachi" --keys PROD_KEYS
 
 编译后的预设通过 `pokeldn.gifts.save(PATH, pokeldn.rse.gift_builder.compile(PRESET[key].state))` 成为文件；活动预设可用 `--export-gift PATH` 导出。绿宝石礼物文件仅有一个变体 `emerald`（[神秘礼物文件](gifts.md)），包含 `card`、`ram_script` 与可选的 `mevent`。原生代码、存档备份、神秘新闻、问卷及火红版的其他预设均被绿宝石拒绝。
 

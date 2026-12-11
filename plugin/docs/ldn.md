@@ -12,11 +12,6 @@ has_children: true
 
 LDN 口令（16-64 字节，原样使用）用于验证 802.11 关联。16 字节的 Pia 游戏密钥为每个数据报派生会话密钥。
 
-| 标题 | LDN 口令 | Pia 游戏密钥 |
-|---|---|---|
-| 晶灿钻石／明亮珍珠 | `WirelessStrongCryptoKey2021`（27 字节） | 来自 `cryptoKeyDataSeed`（[BDSP](bdsp_session.md)） |
-| 剑／盾、朱／紫、传说 阿尔宙斯 | `W3GoSMEn7RIIUQ89rzqBHGhGferRNb7K18ZBq2aNuj8Us9RO9Q9JYyGOZlLy8MYL`（64 字节） | `p1frXqxmeCZWFv0X` |
-
 ## 发现
 
 `tools/ldn/ldn_scan.py` 仅凭 `prod.keys` 就能读取任何通告。一个游戏只能看到自己 LDN 协议的通告，因此主机要复制该协议（`HostTransport(protocol=...)`）。
@@ -59,23 +54,8 @@ Pia 6.16 到 6.41 从 SSID 派生会话密钥和网络 ID：
 
 ## 为模拟器提供主机
 
-ldn_mitm 模式下的模拟器通过 11452 端口关联，并在局域网上运行 Pia，无需无线电，也无需 `prod.keys`。`pokeldn/ldn/ldn_mitm.py` 加入；`ldn_mitm_host.py` 通过 `IpHostTransport` 提供主机（`NEEDS_RADIO = False`）。
-
-    UDP  主机 -> 模拟器:11452   Scan          仅头部
-    UDP  模拟器 -> 主机         ScanResp      NetworkInfo，0x480
-    TCP  模拟器 -> 主机:11452   Connect       NodeInfo，0x40
-    TCP  主机 -> 模拟器         SyncNetwork   带模拟器就座的 NetworkInfo，保持打开
-
-`nn::ldn::NetworkInfo`，0x480 字节：
-
-    +0x000  NetworkId          IntentId 0x10（u64 localCommunicationId，u16，u16 sceneId，u32）接着 SessionId 0x10
-    +0x020  CommonNetworkInfo  MAC 6，Ssid 0x22（长度字节后跟 0x21），s16 channel，u8 linkLevel，u8 networkType，u32
-    +0x050  LdnNetworkInfo     SecurityParameter 0x10，u16 securityMode，u8 acceptPolicy，...
-    +0x066                     u8 nodeCountMax，u8 nodeCount
-    +0x068                     NodeInfo[8]，每个 0x40：u32 IPv4 LE，MAC 6，u8 nodeId，
-                               u8 isConnected，0x0C 处 0x20 名称，0x2E 处 u16 localCommunicationVersion
-    +0x26A                     u16 advertiseDataSize，随后 0x180 字节通告数据
-    +0x478                     u64 authenticationId
+IP 后端在 11452 端口上使用 UDP 发现与 TCP 关联。[`ldn_mitm` 编解码器](https://github.com/Decryptu/pokeldn/blob/main/pokeldn/ldn/ldn_mitm.py)
+定义了线上布局。此后端既不需要开发板，也不需要 Switch 密钥。
 
 节点 0 的地址必须是可达的局域网地址：主机向那里发送 Pia。节点的 MAC 从其地址派生（172.16.86.1 对应 `02:00:ac:10:56:01`）。游戏的节点在 +0x2E 处携带 88。火红的扫描过滤仅比较 `localCommunicationId` 和 `networkType`。
 

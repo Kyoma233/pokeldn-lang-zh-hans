@@ -77,12 +77,3 @@ BDSP 基础版定义了 24 条网络消息，1.3.0 定义了 65 条：
 ## 调用 nnSdk
 
 nnSdk 调用会经过一个由 JUMP_SLOT 重定位命名的 GOT 槽位（`tools/switch/nso_imports.py`）。
-
-## 工具
-
-全部离线，基于 `pokeldn.switch`：
-
-    tools/switch/nso_read.py     an NSO's segments decompressed at their memory offsets
-    tools/switch/nso_relocs.py   RELA and RELR relocations (modern titles use RELR)
-    tools/switch/arm64_xref.py   ADRP cross-references, BL call graph, function starts
-    tools/switch/arm64_dis.py    capstone disassembly

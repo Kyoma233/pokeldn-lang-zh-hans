@@ -8,42 +8,12 @@ title: Mystery Gift files
 
 ## Desktop app
 
-一个构建器服务于两个游戏（`pokeldn/app/gift_builder.py`；表单位于 `pokeldn/frlg/gift/builder.py`、`pokeldn/swsh/gift_builder.py`）。
-
-| mode | what it sends |
-|---|---|
-| Use a preset | a built-in gift; FRLG Wonder Cards, Wonder News and console code go to the launcher as flags |
-| Official events | a real Sword/Shield event card ([Official event cards](swsh_gift.md#official-event-cards)), compiled like a built gift |
-| Build your own | the form, compiled to `session/gifts/<tool>.pokegift` at Start and passed as `--gift-file` |
-| Open a file | a shared `.pokegift`, or a `.wc8` on Sword/Shield |
-
-FRLG 游戏增强功能为常驻钩子（[`install-resident`](frlg_rom.md#install-resident)），作为一个链运行（[Several hooks at once](frlg_rom.md#several-hooks-at-once)）在 1024 字节内；设置变为 `--resident-param` 标志。
-
-| boost | settings | parameters |
-|---|---|---|
-| Speed up the game (`turbo-lite`) | speed x1 to x4; overworld, battles or both; always on or while R, B or Select is held; faster text | `field` and `battle` = speed - 1, `budget=228` from x3, `hold`, `extra=4` |
-| Walk through walls | R, B or Select | `hold` |
-| Shiny countdown | the slow-down button; x2, x4 or x8 slower | `slow`, `slow_frames` 1, 3 or 7 |
-| Shiny legendary (`shiny-press`) | Mewtwo; Articuno, Zapdos or Moltres | `offset` 1 or 2 |
-| No wild encounters, Lead's IVs on screen, Pokemon follower | none | |
-
-L 键不提供：只有 R 的帮助系统切换才有一个钩子持有的标志。保存增强功能将设置写入 `filler_B20`（`save-write --resident`）并安装；超过 876 字节的集合和跟随者总是通过存档。妈妈恢复你的增强功能使得与妈妈对话在任何启动后安装保存的集合。再次发送增强功能替换正在运行的集合。
+在游戏的神秘礼物页面上使用 **Use a preset**、**Official events**、**Build your own** 或 **Open a file**。
+火红／叶绿工具还提供游戏增强功能。发送新的一组会替换正在运行的一组。
 
 读取存档提供 Trainer ID（TID）和 Secret ID（SID）、训练师详情和游玩时间，以及最后保存的队伍的性格、IV 和 EV，同时保持存档完整（[Reading the save](frlg_rom.md#reading-the-save)）。
 
 `.wc3` 和 `.wc8` 文件即使以 `{` 开头也作为二进制读取。自定义副本将预设复制到表单中，当表单可以表达时：所有 Sword/Shield 预设，以及仅由无条件表单步骤组成的 FRLG 卡片。
-
-FRLG 表单构建 Wonder Card、Wonder News 或控制台代码。
-
-| part | contents |
-|---|---|
-| card | title, subtitle, four text lines, icon species, card id 1000 to 1019, received again, shareable |
-| who hands it over | the delivery man in any Pokemon Center, Mom in the player's house, or the man in south Pallet Town |
-| steps | Pokemon (species, level, held item, four moves), item and quantity, egg, wild battle, message |
-| news | title, up to ten lines, news id |
-| console code | ARM source or a prebuilt `.bin`, the cartridge it is built for, expected answer, bytes sent back |
-
-每个步骤都是自己的交付阶段：完整的队伍或背包在此停止，重试会获得剩余部分。另一个人通过 `initramscript` 绑定保持步骤，这隐藏卡片并每次给出步骤直到被替换。Species 使用内部编号（`pokeldn/frlg/save/species_names.py`）。
 
 控制台代码需要 `arm-none-eabi-as`（PATH、Homebrew 或 Arm 的 Windows 文件夹），或预构建的 `.bin`：
 
@@ -143,30 +113,8 @@ FRLG 脚本没有绝对地址（仅 `vgoto`/`vmessage` 相对于 `setvaddress` [
 
 ## Version 2
 
-文件是 UTF-8 JSON，具有五个必需字段：
-
-| Field | Value |
-| --- | --- |
-| `format` | `pokeldn.gift` |
-| `version` | integer `2` |
-| `game` | `frlg` or `swsh` |
-| `name` | non-empty display name, up to 180 characters |
-| `variants` | object mapping target codes to native data and options |
-
-每个变体有 `data` 和 `options` 对象。`data` 中的组件有 `hex`，即本地字节编码为十六进制，和 `sha256`，即其小写 SHA-256 摘要。导出排序字段。
-
-| Game | Variant keys | Data components | Options |
-| --- | --- | --- | --- |
-| FRLG gifts | supported cartridge codes | `card`, `ram_script`, `stamp`, `activation_script`, `install_activation_script`, `trainer`, `news`, `mevent` | `questionnaire`, `denied_message` |
-| FRLG console code | supported cartridge codes | `buffer_code`, `buffer_lead_1`.. | response settings below |
-| Sword/Shield | `swsh` | `wc8` | none |
-
-FRLG 卡变体共享标志 ID 和礼物类型；新闻和控制台代码单独旅行。控制台代码变体有一个 `buffer_code` 和最多八个 `buffer_lead_N` 在其之前运行，编号无间隙。响应设置：`buffer_expect`（u32 或 `trainer-id`）、`buffer_dump_size`（1 到 1024）、`buffer_dump_blocks`（最多 32）、`buffer_dump_address`、`buffer_dump_addresses`（每个块一个）、`buffer_decode`。
-
-读取器接受版本 1 文件（卡、新闻、WC8）；导出为版本 2，增加控制台代码。版本 1 读取器拒绝版本 2 文件。
-
-读取器拒绝未知版本、字段和代码、重复字段、错误哈希、超过 256 KiB 的文件、错误的本地大小和错误的组合；FRLG 还检查卡字段、训练师校验和和 Mystery Event 终止。哈希仅检测损坏；它们不认证任何人。
-
-## Implementation
-
-`pokeldn.gifts` 拥有信封、验证调度、读取器、写入器和转换器。游戏特定编解码器位于 `pokeldn.frlg.gift.file` 和 `pokeldn.swsh.gift_file`。FRLG 适配器构建 `MysteryGiftDistribution`，包含其卡带选择和拒绝路径；Sword/Shield 适配器提供 WC8 广告构建器。
+用 `python -m pokeldn.gifts inspect FILE` 查看各个变体，
+用 `python -m pokeldn.gifts export --help` 查看原生导出选项。
+[编解码器](https://github.com/Decryptu/pokeldn/blob/main/pokeldn/gifts.py)
+会校验该包。读取器仍接受版本 1。版本 2 增加了 FRLG 控制台代码。
+组件哈希只能检测损坏。

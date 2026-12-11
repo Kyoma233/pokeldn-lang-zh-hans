@@ -6,7 +6,8 @@ title: Plugins
 
 插件为 pokeldn 添加工具、游戏、电台和战斗服务器，并能加入或自行托管一个 LDN 网络。它是一个包含 `plugin.toml` 的 Python 文件夹，以一个 `.pokeplugin` 文件发布。pokeldn 不分发、审核或支持第三方插件。
 
-代码：`pokeldn/plugins.py`（加载器和 API）、`pokeldn/app/plugin_store.py`（包管理）、`pokeldn/ldn/radios.py`（电台查找）、`gui/views/plugins.py`（页面）。示例：`examples/plugins/hello`（一个工具）和 `examples/plugins/test_kit`（完整 API）。
+从 [hello 插件](https://github.com/Decryptu/pokeldn/blob/main/examples/plugins/hello/plugin.toml)或
+[插件测试套件](#the-plugin-test-kit)开始。
 
 ## 安装插件
 
@@ -42,41 +43,14 @@ python scripts/plugin_source.py my-plugin-1.0.0.pokeplugin -o pokeldn-source.jso
 
 ### 安全措施
 
-两种检查会阻止明显的危害；但这不是沙箱。安装屏幕会列出 Python 文件的行为：网络访问、调用其他程序、删除文件、使用原生代码（`ctypes`、`cffi`）、运行时代码（`exec`、`eval`、`compile`、`marshal`）、命名 `prod.keys`，或无法读取的编译文件。在插件代码在调用栈上时，审计钩子（`pokeldn/plugin_guard.py`）会在以下情况引发 `PermissionError`：
-
-| 拒绝 | 允许 |
-|---|---|
-| 删除、清空、移动或覆盖插件文件夹外的文件 | 在其文件夹、数据文件夹、库、会话、日志和临时文件夹内执行相同操作 |
-| 直接或通过 shell 启动 `rm`、`del`、`rd`、`Remove-Item`、`shred`、`dd`、`format`、`mkfs`、`diskutil`、`diskpart`、`sudo`、`su` 等命令，或任何带有 `-delete` 或 `--no-preserve-root` 的命令 | 其他任何程序；在任何地方创建文件 |
-
-插件调用的 pokeldn 代码会被检查；没有插件在调用栈上的代码永远不会被检查。
+安装界面会标出可能具有破坏性或敏感的操作。运行时的
+审计钩子会阻止常见的破坏性操作。只安装你信任的插件。这两项
+检查都与插件在同一进程中运行。
 
 ## 制作插件
 
-    my-plugin/
-        plugin.toml        插件是什么
-        plugin.py          register(api)：它添加了什么
-        hello.py           工具的脚本
-        icon.png           可选，正方形，96 x 96
-        mylib_common.py    可选共享模块（文件夹在 sys.path 中：使用唯一名称）
-
-```toml
-id = "my-plugin"            # 必填：小写字母、数字、点、连字符、下划线
-name = "My plugin"
-version = "1.0.0"           # 更新时比较
-author = "Your name"
-description = "Shown on the install screen and the card."
-homepage = "https://example.org/my-plugin"   # 可选
-updates = "https://github.com/you/my-plugin" # 可选，参见 Updates
-api = "1.1"                 # 必填：所需最低 API 版本；1 表示 1.0
-icon = "icon.png"           # 可选
-library = "My files"        # 可选（1.7），参见 A library
-library_sort = "name"       # 可选（1.8）
-module = "plugin"           # 可选；包含 register() 的模块
-exclude = ["tests"]         # 可选；pack_plugin.py 打包时排除
-```
-
-嵌套超过 64 个数组或表格的 `plugin.toml` 或语言包文件会被拒绝不解析（`pokeldn.plugins.toml_loads`）；字符串和注释内的括号不计入。
+复制 [hello 示例](https://github.com/Decryptu/pokeldn/blob/main/examples/plugins/hello/plugin.toml)，并给它一个唯一的 ID。
+定义 `register(api)` 的模块默认为 `plugin.py`。
 
 `register(api)` 在插件开启时运行，包括在应用内以及每次启动的运行中：
 
@@ -296,9 +270,11 @@ POKELDN_PLUGINS=~/my-plugin python -m pokeldn my-hello -- --name Blue
 POKELDN_PLUGINS=~/my-plugin python gui/main.py
 ```
 
-`pack_plugin.py` 生成 `my-plugin-1.0.0.pokeplugin` 并像应用一样检查它；隐藏文件和 `exclude` 保持排除。任何 zip 文件都可以使用，只需 `plugin.toml` 位于顶层或一个顶层文件夹中，且无路径逃逸和无符号链接。`POKELDN_PLUGINS` 为该进程及其运行启用一个文件夹。插件在 `register` 中引发异常、需要更高 API 或重复使用 key 都会添加失败，并在其卡片上显示原因。Python 包也可以通过 `pokeldn.plugins` 入口点组注册。
+在应用中安装生成的 `.pokeplugin`。用 `POKELDN_PLUGINS` 可以只为
+一个进程试用源码文件夹。Python 包可以通过 `pokeldn.plugins` 入口点组注册。
 
-`--key` 使用 Ed25519 密钥（首次使用时创建）签名并打印其指纹（`ABCD-EFGH-IJKL-MNOP`）。`plugin.sig` 保存公钥及对 id、version 和每个文件的 SHA-256 签名。请妥善保管密钥并备份，同时发布指纹。
+`--key` 会为包签名并打印其指纹，首次使用时会创建密钥。请妥善
+保管密钥并备份，同时发布指纹。
 
 | the app sees | it |
 |---|---|
@@ -402,7 +378,7 @@ API 的格式为 `major.level`；插件的 `api` 是其所需的最低版本。�
 | `api.add_battle_server(game, name, factory, label="")` | 团体战服务器（1.6） |
 | `api.add_offer_edit(game, edit, label="")` | 对内置启动器的每个报价进行编辑，在 PKHeX 检查之前（1.10，参见 [Offer edits](#offer-edits-110)） |
 | `api.folder` | 插件的文件夹，或打包时为 None |
-| `api.version`, `api.level` | 应用的 API，为 `1` 和 `13` |
+| `api.version`, `api.level` | 本次安装所提供的 API 主版本号与级别 |
 | `api.data` | 保留的数据文件夹（1.1） |
 | `pokeldn.plugins.data_folder(plugin_id)` | 从脚本访问的相同文件夹（1.1） |
 | `api.library`, `pokeldn.plugins.library_folder(plugin_id)` | 图书馆文件夹（1.7，参见 [A library](#a-library-17)） |
@@ -466,14 +442,6 @@ API 的格式为 `major.level`；插件的 `api` 是其所需的最低版本。�
 ## Bank 集成（1.4）
 
 外部前端使用 `pokeldn.app.bank` 并拥有自己的队列和进程；转换需要 PKHeX 辅助工具（从源码运行 `dotnet build -c Release services/pkhex`）。
-
-| 类型 | 字段 |
-|---|---|
-| `Entry` | `id`, `path`（本地记录）, `game`, `species_id`, `shiny`, `summary`, `legal`, `tracker`, `created`（Unix 秒）, `origin`, `home_tracker`（`empty`, `made` 或 `""`, [The HOME tracker setting](gui.md#the-home-tracker-setting)） |
-| `Imported` | `name`, `save`, `pokemon` |
-| `ImportedPokemon` | `where`, `species`, `species_id`, `shiny`, `state`（`banked`, `already`, `refused`）, `game`, `detail` |
-| `destinations` 值 | 按游戏：`ok`, `reason`, `home_tracker` |
-| `offer` 值 | `file`, `summary`, `species`, `shiny`, `legal`, `encounter`, `moves`, `report`, `home_tracker`, `bank`（源 id） |
 
 `trainers` 将游戏键映射到 `{ot, tid, sid, language, gender}`。导入会记住曾经导入过的所有记录。Offer 会保留 Bank 记录原位；将其 `file` 作为启动器的 `--offer-file` 传入（不带 `--fresh-pid`），并在运行结束前一直保留。直接运行 catalog 工具的脚本，因为 `python -m pokeldn TOOL` 不接受 offer。
 

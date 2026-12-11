@@ -36,7 +36,6 @@ python -m pokeldn --radio esp32:auto swsh-host --offer-file offer.pk8
 | `--capture FILE` | JSONL 诊断抓取 |
 | `--config` / `--local-config` / `--no-local-config` | 替换或禁用某层配置 |
 | `--ot NAME`、`--version firered\|leafgreen`、`--id TID[:SID]` | 本次运行的训练家覆盖（各 0..65535；LinkPlayer ID 为 `(SID << 16) \| TID`） |
-| `--verbose` | 逐包输出；仅与 `--replay` 合用时会卡住实时连接 |
 
 其他默认见 [`pokeldn/config.py`](../pokeldn/config.py) 的 `DEFAULT_TRAINER`。协议：[连接协议](frlg_link.md)。
 
