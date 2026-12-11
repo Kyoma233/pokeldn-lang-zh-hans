@@ -87,7 +87,7 @@ softAP 的信标、探测响应和关联响应是在封闭的 `libnet80211.a` �
 ### The host watchdog
 
 在火红交换房间中主机进程被终止时，开发板的看门狗会关闭网络。
-主机会显示 2318-0006，之后的 JOIN 搜索不会列出任何主机。
+控制台会显示 2318-0006，之后的 JOIN 搜索不会列出任何主机。
 
 ## 便携信标
 
@@ -480,7 +480,7 @@ S3、C3 和 C6 使用相同的 COBS、CRC 和 CREDIT 协议，通过 USB Serial/
 ## 运行
 
 设置 `POKELDN_RADIO=esp32:<port>`，或在只连接一块 USB 串口开发板时使用 `esp32:auto`。
-开发板无需 root 即可运行，并可连接 2.4 GHz 上的主机。用 `POKELDN_ESP32_TRACE=FILE` 记录
+开发板无需 root 即可运行，并可连接 2.4 GHz 上的控制台。用 `POKELDN_ESP32_TRACE=FILE` 记录
 串口跟踪。
 
 macOS 上的 CP2102 开发板在端口打开时会复位，即使已释放 DTR 和 RTS。仅断言 RTS

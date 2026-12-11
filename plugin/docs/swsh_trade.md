@@ -286,8 +286,8 @@ RequestForcedProceed 无需 `syncCommand` 即可推进共享阶段（模拟 盾�
         --preset trade --save-offered offered.pk8 --capture trade.jsonl
 
 若要用已保存的快照，使用 `--preset capture` 并用 `tools/switch/swsh_snapshot.py` 提取，再把结果传给 `--send-snapshot`。
-用 `--offer-file` 进行计划好的交换，用 `--save-offered` 保留主机发来的内容。无队伍能力值的存放格式记录已成功交换。
-主机按经验值计算了等级。
+用 `--offer-file` 进行计划好的交换，用 `--save-offered` 保留控制台发来的内容。无队伍能力值的存放格式记录已成功交换。
+控制台按经验值计算了等级。
 
 ## 惩罚，与干净地结束运行
 
