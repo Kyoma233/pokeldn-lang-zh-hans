@@ -134,6 +134,7 @@ den 主机的 BossPokemon 是某一种子的团体战掷点结果 [PKHeX RaidRNG
 `bin/swsh_host.py --raid-boss PK8 --raid-console-serves` 主持一个宝可梦盾版.den 房间，由控制台从其 Y-Comm 列表加入 (`pokeldn/swsh/raid_host.py`)。广告和快照是模拟的盾版.den 主机的，带有全新的站点配置文件、团体名称和无账户 ID (`pokeldn/swsh/data/raid_advert.bin`, `raid_snapshot.bin`; `--advert` 和 `--snapshot` 替换它们)。`--raid-boss` 接受任意 PK8 并传入 `raid.boss_record`。主机的快照在客机之前发出。`--raid-reward ITEM:COUNT` 填充 Rewards，`--raid-seed` 填充 BattleSeed；主机拒绝广告.den 插槽在其等级下不提供的行，并打印该插槽提供的内容。
 
 桌面版的**Max Raid (Host)**工具会把奖励筛选为所选巢穴槽位的奖励。
+它的**按奖励查找**则反过来：`raid.reward_bosses` 列出每个头目及其星级，只要该头目主持所用的巢穴槽位（`raid.hosted_row`，即 `den_advert` 指定的那个）接受某个道具，且该星级是基础巢穴持有该头目的星级（`pokeldn/swsh/data/nest_ranks.json`，由 PKHeX 的巢穴遭遇经 `scripts/swsh_nest_ranks` 生成）。选择其一会填入该头目，并把该道具放入奖励。
 
 一位零售剑版通过这种方式完成了整个团体战，赢得了胜利并收到了主机的 Rewards，然后发送了 mesh 离开请求。
 
