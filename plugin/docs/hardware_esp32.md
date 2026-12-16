@@ -319,6 +319,7 @@ DISPLAY（`0x0E`）携带一个操作：
 | `1` SPRITE | u8 slot (0 ours, 1 theirs, 2 gift), u8 width <= 64, u8 height <= 64, 行数据 `(width + 7) / 8` 字节，MSB 在前；宽度 0 清空插槽 |
 | `2` LOBBY | u8 stars (0..7, 0: none), u8 joined, u8 seats (1..3, at least joined), title, NUL, name, NUL, Link Code, NUL; 开始大厅显示 |
 | `3` JOINED | u8 joined, at most the lobby's seats; refused without a lobby show |
+| `80` to `ff` | 插件固件自用（参见[开发板固件](plugins.md#a-board-firmware-114)）；内置固件会拒绝 |
 
 | show | id | drawn |
 |---|---|---|
@@ -403,6 +404,21 @@ LCKFB szpi ESP32-S3 开发板（立创·实战派，xiaozhi 的 `lichuang-dev` �
 
 - 切勿用恒定电平驱动背光：其升压转换器需要开关信号，否则会保持熄灭。
 - SPI 模式 0 会让面板保持全黑；需要模式 2。
+
+### StickS3
+
+M5Stack StickS3 是一块 ESP32-S3-PICO-1（8 MB flash），带 1.14 英寸 135x240 ST7789P3 面板、驱动扬声器的 ES8311 编解码器，以及 M5PM1 电源芯片。其固件为 esp32s3 目标上的 `POKELDN_DISPLAY=STICKS3`；发布版以 `pokeldn-radio-sticks3.bin` 提供。与电脑的链路是 S3 自带的 USB。引脚来自 [M5Stack 页面](https://docs.m5stack.com/en/core/StickS3)、M5GFX 以及 xiaozhi-esp32 的开发板文件。
+
+| part | pins |
+|---|---|
+| SPI3 上的 ST7789P3，模式 0 | MOSI 39，SCLK 40，DC 45，CS 41，RST 21；MADCTL `60`，反相开启 |
+| 背光，高电平点亮 | GPIO38，256 Hz PWM |
+| 位于 0x6E 的 M5PM1 | SDA 47，SCL 48；其 GPIO2 给 LCD 供电，GPIO3 给扬声器功放供电 |
+| 位于 0x18 的 ES8311，I2S | MCLK 18，BCLK 17，WS 15，DOUT 14 |
+| KEY1，充当 BOOT 键 | GPIO11 |
+| KEY2，侧键：开关音效，重启后保留 | GPIO12 |
+
+面板转为横向（240x135），以 1.875 倍显示 128x64 帧（240x120）：若用 2 倍，21 字符一行会裁掉两端。除非每次命令后 CS 拉高，否则面板无显示（背光仍亮）。GPIO21 是其复位，因此此构建没有 LED。编解码器以 -4 dB 播放 szpi 开发板的提示音。手动烧录时，按住电源键直到绿色 LED 闪烁，再松开。一位贡献者的 StickS3 已能显示场景、播放提示音，并与 Switch 完成过交换。
 
 ## 构建与烧录
 
@@ -520,3 +536,4 @@ ELEGOO 板子（ESP32-D0WD-V3 rev 3.1，CP2102，921600 波特率）能与零售
 - szpi 构建尚未在开发板上实测：它已完成构建，场景和音效可离线运行。开发板的 USB-C 是接到 ESP32-S3 自带的 USB（S3 构建使用的链路）还是桥接芯片，其公开文件中没有说明。
 - E32R40T 构建的 PWM 背光及其两种新颜色尚未在该开发板上实测。
 - ideaspark 开发板的 ESP-WROOM-32 模块上的交换尚未实测。
+- StickS3 的 KEY2 无屏幕提示，以及从「开发板」页面安装，尚未在该开发板上实测。

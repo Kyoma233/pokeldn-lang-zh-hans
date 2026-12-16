@@ -4,7 +4,7 @@ title: Plugins
 
 # 插件
 
-插件为 pokeldn 添加工具、游戏、电台和战斗服务器，并能加入或自行托管一个 LDN 网络。它是一个包含 `plugin.toml` 的 Python 文件夹，以一个 `.pokeplugin` 文件发布。pokeldn 不分发、审核或支持第三方插件。
+插件为 pokeldn 添加工具、游戏、电台、开发板固件和战斗服务器，并能加入或自行托管一个 LDN 网络。它是一个包含 `plugin.toml` 的 Python 文件夹，以一个 `.pokeplugin` 文件发布。pokeldn 不分发、审核或支持第三方插件。
 
 从 [hello 插件](https://github.com/Decryptu/pokeldn/blob/main/examples/plugins/hello/plugin.toml)或
 [插件测试套件](#the-plugin-test-kit)开始。
@@ -199,6 +199,29 @@ api.add_game(Game("my-game", "My game", "Mine", "", (tool_one, tool_two)), icon=
 
 `api.add_radio(scheme, install, label)` 在插件下列出电台 **Radio**；运行时在首次无线电调用前调用 `install(argument, log)`。`install` 使用异步上下文管理器调用 `ldn.wlan.set_factory(factory)`，该管理器产出一个 `ldn.wlan.Factory`；`pokeldn/ldn/esp32_wlan.py` 是参考。应用以 `POKELDN_RADIO=myradio:` 运行；在命令行中，参数跟在冒号后。
 
+### 开发板固件（1.14）
+
+插件可以自带一份无线电固件构建，用于 pokeldn 未附带的开发板或屏幕方案。它会在「开发板」页面以插件名称列出，并像内置固件一样安装、识别和更新。
+
+```python
+def sprite(slot, rows):          # slot: "ours", "theirs", "gift"; rows of (r, g, b, a)
+    return my_colour_commands(slot, rows)
+
+def register(api):
+    api.add_firmware("my_colour", "My colour screen", "radio.bin", "ESP32-S3",
+                     "Full colour on my board.", sprite=sprite)
+```
+
+| 参数 | 含义 |
+|---|---|
+| `display` | 构建中的 `display=NAME`（参见[屏幕](hardware_esp32.md#the-screen)）：小写的 `POKELDN_DISPLAY`，仅字母、数字和 `_`；不能是内置显示名 |
+| `name`、`summary` | 「开发板」页面上的那一行 |
+| `image` | 插件文件夹中的合并镜像（`idf.py merge-bin`）；其版本决定是否更新 |
+| `chip` | `ESP32`、`ESP32-S2`、`ESP32-S3`、`ESP32-C3` 或 `ESP32-C6`；装到其他芯片上会被拒绝 |
+| `sprite` | 可选：每个精灵图之后追加的 DISPLAY 命令 |
+
+从 `firmware/esp32` 构建，并保持其串口协议：开发板仍是无线电。它接收全部内置 DISPLAY 命令（场景、一位精灵图、大厅、文本），可用自己的方式绘制；音效也属于该构建。`sprite(slot, rows)` 拿到精灵图自身未裁剪的像素，最多返回 4 条、每条最多 1024 字节的命令，首字节（op）须为 `0x80` 及以上。它们在 SPRITE 命令之后、对应场景之前发送，且只发给运行此构建的开发板。若抛错或返回其他内容，会记入日志且不加命令；会话继续。便携信标存下的屏幕不含插件命令。
+
 ### LDN 网络（1.7）
 
 `pokeldn.ldn.network` 使用电台的 IPv4 栈（ESP32 板或经 ldnd 的 USB Wi-Fi 适配器）加入或主持网络。
@@ -367,6 +390,7 @@ API 的格式为 `major.level`；插件的 `api` 是其所需的最低版本。�
 | 1.11 | 火红／叶绿 RNG：`lcg`, `rng_countdown.mon_from`, `scan`, `buffer_script.read_rng_trace` |
 | 1.12 | `Tool` 的 `activity` 和 `variant`（参见 [A tool's row](#a-tools-row-112)） |
 | 1.13 | `run_launcher`、`pokeldn.switch.cartridge.read`，以及 `bin/frlg_mg_host.py` 的 ROM 标志（参见 [Running a launcher](#running-a-launcher-113)） |
+| 1.14 | `add_firmware`（参见 [A board firmware](#a-board-firmware-114)） |
 
 ## API 版本 1
 
@@ -376,6 +400,7 @@ API 的格式为 `major.level`；插件的 `api` 是其所需的最低版本。�
 | `api.add_game(game, icon="")` | 游戏分节 |
 | `api.add_radio(scheme, install, label="")` | 广播 |
 | `api.add_battle_server(game, name, factory, label="")` | 团体战服务器（1.6） |
+| `api.add_firmware(display, name, image, chip, summary="", sprite=None)` | 开发板的无线电固件（1.14，参见 [A board firmware](#a-board-firmware-114)） |
 | `api.add_offer_edit(game, edit, label="")` | 对内置启动器的每个报价进行编辑，在 PKHeX 检查之前（1.10，参见 [Offer edits](#offer-edits-110)） |
 | `api.folder` | 插件的文件夹，或打包时为 None |
 | `api.version`, `api.level` | 本次安装所提供的 API 主版本号与级别 |

@@ -41,6 +41,19 @@ PKHeX 的 HOME 卡片重建 HOME 分发的内容：
 - 去吧！皮卡丘／去吧！伊布的美录坦 (9028) 保留 HOME 的身高体重（`WB7.IsHeightWeightFixed`、`ResetSizes`）。
 - 传说 Z-A 的菊草叶、火稚鸡、小锯鳄 (9031 到 9033) 获得 HOME 的个体值，三项完美其余为 20（`WA9.HomeBaseIV`、`SetHomeIVs`）。
 
+### 相遇日期
+
+PKHeX 持有分发窗口的礼物，其相遇日期落在该窗口内；其余礼物则标为今天。对于剑／盾，`services/pkhex/GiftDates.cs` 会把这类礼物标成其分发开始的那一天，数据来自 Serebii 的活动页（[2019](https://www.serebii.net/events/2019.shtml)、[2020](https://www.serebii.net/events/2020.shtml)、[2021](https://www.serebii.net/events/2021.shtml)、[2022](https://www.serebii.net/events/2022.shtml)、[序列号](https://www.serebii.net/swordshield/serialcode.shtml)），按种类、等级和卡片训练家 ID 匹配。页面说法不一致时，表取能对上的那一天：
+
+| 礼物 | 页面 | 表 |
+|---|---|---|
+| 搭档帽子皮卡丘 (1633) | 2020 年 9 月 23 日与 29 日 | 9 月 29 日 |
+| 超极巨化卡比兽 (107)，Jump Festa | 2019 年 11 月 21 日与 12 月 21 日 | 12 月 21 日 |
+| 超极巨化巨炭山与拉普拉斯 (115、116)，World Hobby Fair | 2019 年 12 月 21 日与 2020 年 1 月 19 日 | 1 月 19 日 |
+| 帝牙卢卡与帕路奇亚 (144) | 2022 年 8 月 25 日与 26 日 | 8 月 26 日 |
+
+梦幻 (2001) 来自精灵球 Plus，不是有日期的分发，因此保留今天。经本地无线领取的卡片则改用控制台的日期（参见[卡片的日期](swsh_gift.md#the-cards-date)）。
+
 ## 交换提供的副本
 
 `gift_event` 为设置训练家在游戏的每个版本上制作全新副本，直到某个合法。制作出的非法副本会获得管理员 POKELDN。招式从不重新适配，被拒绝的 PID 每版本最多重新生成八次。主机再次将副本作为赠送物检查；每次运行新 PID 会在卡片生成 PID 和加密常量的地方给出新的 PID 和加密常量。每个礼物在任一 HOME 追踪器设置下均能通过（`tests/test_pokemon_service.py`）。
