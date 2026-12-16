@@ -43,7 +43,7 @@ PKHeX 的 HOME 卡片重建 HOME 分发的内容：
 
 ### 相遇日期
 
-PKHeX 持有分发窗口的礼物，其相遇日期落在该窗口内；其余礼物则标为今天。对于剑／盾，`services/pkhex/GiftDates.cs` 会把这类礼物标成其分发开始的那一天，数据来自 Serebii 的活动页（[2019](https://www.serebii.net/events/2019.shtml)、[2020](https://www.serebii.net/events/2020.shtml)、[2021](https://www.serebii.net/events/2021.shtml)、[2022](https://www.serebii.net/events/2022.shtml)、[序列号](https://www.serebii.net/swordshield/serialcode.shtml)），按种类、等级和卡片训练家 ID 匹配。页面说法不一致时，表取能对上的那一天：
+PKHeX 持有分发窗口的礼物，其相遇日期落在该窗口内；其余礼物则标为今天。对于去吧！皮卡丘／去吧！伊布、剑／盾和晶灿钻石／明亮珍珠，`services/pkhex/GiftDates.cs` 会把这类礼物标成其分发开始的那一天，数据来自 Serebii 的活动页（[2018](https://www.serebii.net/events/2018.shtml)、[2019](https://www.serebii.net/events/2019.shtml)、[2020](https://www.serebii.net/events/2020.shtml)、[2021](https://www.serebii.net/events/2021.shtml)、[2022](https://www.serebii.net/events/2022.shtml)、[2024](https://www.serebii.net/events/2024.shtml)、[2025](https://www.serebii.net/events/2025.shtml)、[序列号](https://www.serebii.net/swordshield/serialcode.shtml)），按种类、等级和卡片训练家 ID 匹配。页面说法不一致时，表取能对上的那一天：
 
 | 礼物 | 页面 | 表 |
 |---|---|---|
@@ -52,7 +52,7 @@ PKHeX 持有分发窗口的礼物，其相遇日期落在该窗口内；其余�
 | 超极巨化巨炭山与拉普拉斯 (115、116)，World Hobby Fair | 2019 年 12 月 21 日与 2020 年 1 月 19 日 | 1 月 19 日 |
 | 帝牙卢卡与帕路奇亚 (144) | 2022 年 8 月 25 日与 26 日 | 8 月 26 日 |
 
-梦幻 (2001) 来自精灵球 Plus，不是有日期的分发，因此保留今天。经本地无线领取的卡片则改用控制台的日期（参见[卡片的日期](swsh_gift.md#the-cards-date)）。
+神秘礼物 - 模拟（`gift_event`）和连接交换的宝可梦制作器（`make`）在遭遇为 `MysteryGift` 时都会套用同一套日期。去吧！皮卡丘／去吧！伊布与剑／盾中的梦幻 (2001) 来自精灵球 Plus，不是有日期的分发，因此保留今天。经本地无线领取的卡片则改用控制台的日期（参见[卡片的日期](swsh_gift.md#the-cards-date)）。
 
 ## 交换提供的副本
 
