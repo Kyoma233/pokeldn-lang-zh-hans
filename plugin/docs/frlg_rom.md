@@ -199,6 +199,25 @@ SIGTERM；它会在显示 `Buffer script dump: N bytes` 数秒后写出：
 0x0203FC00..0x02040000：放在那里的标记在标题画面、重新加载、菜单、存档、地图切换、对战和
 电脑盒之后仍会存在，而软复位（A+B+START+SELECT）会将其清除。
 
+`ReloadSave`（法文版火红上为 `0x0807D3CC`）不经过启动就清除 EWRAM：先 `RegisterRamReset(RESET_EWRAM)`，然后
+载入存档，游戏继续。`RfuReloadSave` 和 `ReloadSave` 在连接失败后运行。`gIntrTable`
+位于 IWRAM 中并保持不变，因此 EWRAM 中的 V-blank 钩子此时会跳进一片零，游戏冻结。直到 0.73.0，钩子都从
+0x0203FC00 起运行；在 mGBA 中，在没有连接的情况下传送进入联盟房间（0.4）时，每一个都冻结了。现在它们位于
+
+    0x03002B00 .. 0x03002F00    1024 bytes, native_script.RESIDENT_BASE..RESIDENT_END
+
+即 `IntrMain_Buffer` 的末尾：`gIntrTable + 0x40` 处的 0x800 字节（法文、西班牙文、意大利文和德文版为 0x03002760，
+日文版为 0x03002770，英文版为 0x03002810），其中 `IntrMain` 及其字面量占用 0x15C。启动时 ROM 会覆盖
+全部这些字节，其余部分没有任何东西使用：12 个卡带中没有代码字面量指向那里，在每个卡带上写入的模式在
+500 次随机按键后仍然完好，在法文版火红上连接失败后也是如此。启动后那里保存的是 ROM 字节，而不是
+零，因此那里只放代码；钩子的数据留在 EWRAM 中，连接失败后从零重新开始。
+
+更改之后在 mGBA 中以同样的传送观察：`RESIDENT_HOOKS` 中的每个钩子、`turbo-lite+noclip+noencounter`，以及 GB-Link Team 的 14 张钩子
+卡片，在法文版火红上都会在存档的位置继续运行，`noencounter` 在 12 个卡带上都如此。加速
+仍会加快游戏，跟随宝可梦仍会行走，无遭遇仍保持关闭。Kanto 3D 仍能打开，游荡的宝可梦仍会出现。
+mGBA 没有无线适配器，在这次传送之后主循环以大约九分之一的速度运行，无论有没有钩子。带菜单的钩子卡片处于关闭状态，直到妈妈
+再次打开它。未在控制台上运行。由 0.73.0 或更早版本保存的加速会保留其旧地址，直到再次发送。
+
 ## 每帧钩子
 
 `gIntrTable` 位于法语卡带的 0x03002720；第 4 项，即 V 空白处理程序，保存着 `VBlankIntr`
@@ -233,7 +252,7 @@ SIGTERM；它会在显示 `Buffer script dump: N bytes` 数秒后写出：
 
 `IntrMain` 以 SYS 模式进入处理程序，`lr` 指向 `intr_return`，并允许它覆盖 r0-r3 [crt0.s, `jump_intr`]，因此被替换的处理程序通过自己的 `bx lr` 返回。两个字面量都在发送前打好补丁。
 
-一条 `call-chain` 安装它：先写五个字，最后写入口 4，每次写入都读回验证。
+测量时由一条 `call-chain` 安装它，地址在连接失败时会被清除的 EWRAM 中（[负载可存放的位置](#where-a-payload-can-live)）：先写五个字，最后写入口 4，每次写入都读回验证。
 
     read32  [0x03002730]                gIntrTable[4], 0x0800071D
     write32 [0x0203FC00] = 0x68014802   the stub
@@ -250,16 +269,15 @@ SIGTERM；它会在显示 `Buffer script dump: N bytes` 数秒后写出：
 
 `--gift resident-hook` 会发送一张神秘卡片，其神秘事件脚本通过 `initramscript` 把一个场地脚本绑定到玩家的妈妈身上。这个绑定保存在存档中，能在断电重启后继续存在（[那个唯一的 RAM 脚本槽](frlg_gift.md#the-one-ram-script-slot)）；在任何一次开机后与她对话就会安装该钩子，无需连接也无需主机。
 
-`asm/field/install-vblank-hook.s`，68 字节，用 `setptr` 按每六个脚本字节一组暂存，并用 `callnative` 运行：占用 RAM 脚本体 995 字节中的 418 字节。
+`asm/field/install-vblank-hook.s`，68 字节，用 `setptr` 按每六个脚本字节一组暂存，并用 `callnative` 运行：占用 RAM 脚本体 995 字节中的 754 字节。
 
-    read  gIntrTable[4]
-    if it already names the stub: return, writing nothing
-    write the five words of the V-blank stub to the staging area
-    write the handler just read into the stub's fifth word
+    write VBlankIntr into gIntrTable[4]: another hook may be running where this one goes
+    write the words of the V-blank stub at 0x03002B00
     zero the counter
-    write the staging area, Thumb bit set, into gIntrTable[4], last
+    write 0x03002B01 into gIntrTable[4], last
 
-尾部跳转目标来自表格，所以这个钩子会链接到那里已有的任何处理程序。顶部的检查是必需的：安装两次会让 stub 尾部跳转到自身，从而在中断处理程序内死循环，并冻结大地图。
+stub 的尾部跳转目标是卡带的 `VBlankIntr`，由构建器设置，因此第二次安装不会让它
+尾部跳转到自身，从而在中断处理程序内死循环，并冻结大地图。
 
 位于 `SaveBlock1 + 0x32E0` 的脚本块在重新掷出的指针下经过软重置仍能存活（已在模拟器上验证）。
 
@@ -267,7 +285,7 @@ SIGTERM；它会在显示 `Buffer script dump: N bytes` 数秒后写出：
 
 ### 大于脚本体的 payload
 
-`asm/field/save-loader.s`，64 字节，是 RAM 脚本暂存的全部内容，无论 payload 有多大：它重新读取 `gSaveBlock2Ptr`，加上 0xB20，把 N 个字复制到暂存区，检查第一个字是否与某个魔数相匹配（一个从未写入过的存档，或者后来的卡片到达过的某个区域），然后跳入。它只使用 r0-r3，从不压栈，因此 payload 会直接返回到 `ScrCmd_callnative` 的调用者。
+`asm/field/save-loader.s`，80 字节，是 RAM 脚本暂存的全部内容，无论 payload 有多大：它重新读取 `gSaveBlock2Ptr`，加上 0xB20，把 N 个字复制到暂存区，检查第一个字是否与某个魔数相匹配（一个从未写入过的存档，或者后来的卡片到达过的某个区域），然后跳入。它只使用 r0-r3，从不压栈，因此 payload 会直接返回到 `ScrCmd_callnative` 的调用者。
 
 这个 blob 是 936 字节，正好一次 `save-write`（`MAX_SAVE_WRITE_BYTES`，即 1024 字节接收缓冲区减去写入器）：
 
@@ -391,6 +409,26 @@ EWRAM 的 vtable `main + 0x1C21A0`（`x0` 为区域对象，`x1` 为周期计数
 七个 syscall 会到达该表（0x45、0x47、0x48 与 0x56、0x4D、0x52、0x55、0x62），并且每个都只调用 slot 9；读写访问器属于模拟器的 CPU 核心。`swi 0x62` 是四条递增计数器的指令。
 
 处理例程的边界应按其自身控制流来界定：若干处理例程在最后一个表项之后带有线外延续代码，若以下一个处理例程的起始地址来界定，就会将其错误归属。
+
+### 代码的开销
+
+每条指令的周期数，以 16 条为一组，由定时器 2 和 3 计时，`WAITCNT = 0x4317`，关闭中断，在
+封装层上测量（模拟 Switch，法文版火红，2026-12-22）。mGBA 给出的结果相差不超过几个百分点，最后两行除外
+（5.8 和 6.8，124 到 136）。
+
+| ARM 指令 | 从 ROM | 从 IWRAM | 从 EWRAM |
+|---|---|---|---|
+| `add` | 5.1 | 1.3 | 7.5 |
+| 从 IWRAM `ldr` | 5.1 | 3.3 | 9.5 |
+| 从 ROM `ldr` | 14.1 | 8.3 | 14.5 |
+| 从 ROM `ldmia` 4 个字 | 29.5 | 21.1 | 31.0 |
+| 跳转到 IWRAM 再返回 | 23.3 | 7.5 | 30.1 |
+| Thumb `add` | 2.6 | 1.3 | 3.8 |
+| EWRAM 中的 `ldr`、`str` | 9.8, 8.3 | 8.3, 7.3 | 14.5, 13.5 |
+| `swi 0x48`，整个区块 | 72 | 34 | 79 |
+
+一次从 ROM 到 EWRAM 的 4 KiB DMA 需要 10,300 个周期，因此把一个区块写入 ROM 副本比把它
+读回大约快 150 倍。封装层忽略 `0x04000800`，即在 Game Boy Advance 上加快 EWRAM 的寄存器；mGBA 则遵循它。
 
 ### Flash 扇区路径
 
@@ -1085,7 +1123,7 @@ void SavePlayerParty(void)
 
 ### `install-resident`
 
-将常驻 THUMB 钩子复制到 `0x0203FC00`，并在一个会话内将其安装到 `gIntrTable[4]`。它每帧运行，贯穿 CONTINUER 和主世界，直到软复位。
+将常驻 THUMB 钩子复制到 `0x03002B00`，并在一个会话内将其安装到 `gIntrTable[4]`。它每帧运行，贯穿 CONTINUER 和主世界，直到软复位。
 
     IP_HOST --buffer-script install-resident --resident turbo \
         --resident-param extra=4 --resident-param field=1 --resident-param battle=1 \
@@ -1093,14 +1131,15 @@ void SavePlayerParty(void)
         --resident-param budget=228 --write-unsafe --version firered
 
     0x000  b .Lcode
-    0x004  dest          0x0203FC00
+    0x004  dest          0x03002B00
     0x008  length        of the hook, whole words
     0x00C  table         &gIntrTable[4], 0x03002730
     0x010  entry_off     the hook's entry inside it
-    0x014  original_off  its p_original word
-    0x018  blob_off      where the hook starts in this image, after the installer's code
+    0x014  blob_off      where the hook starts in this image, after the installer's code
 
-THUMB 安装器为 148 字节，剩余 876 字节给钩子，其数据（`p_frames`、`p_ring`、`p_state`）不得与其代码重叠，也不得越过 `0x02040000`。复制和表写入期间会清除 REG_IME。首次安装会将被替换的处理程序保留在 `0x0203FBFC`；后续安装会链接到该字，当其为空时以 `0xBAD0BAD0` 拒绝。答案就是找到的处理程序：干净安装时为 `0x0800071D`。一次只有一个钩子常驻；所有钩子共享 `0x0203FC00` 处的 1 KB。
+THUMB 安装器为 112 字节，剩余 912 字节给钩子。其数据（`p_frames`、`p_ring`、`p_state`）放在
+`0x0203FBB4..0x02040000`。复制和表写入期间会清除 REG_IME。钩子的 `p_original` 是卡带的
+`VBlankIntr`，由构建器设置，因此安装在任何钩子之上都会替换它。答案就是找到的处理程序：干净安装时为 `0x0800071D`。一次只有一个钩子常驻；所有钩子共享 `0x03002B00` 处的 1 KB。
 
 #### `turbo`
 
@@ -1255,7 +1294,7 @@ HP 位于最低位 [pokemon.c:3250]；`GetBoxMonData` 会原地解密并重新�
 状态位于 `0x0203FFDC`，占 17 字节（`state=`）：`+0` 其对象事件或 `0xFF`；`+1` 是否有
 待处理的迈步；`+2` 是否显示图标；`+3` 移动动作族；`+4` 最近看到的玩家坐标；`+8` 其目标；
 `+12` 队首的物种；`+14` 生成它时对应的物种；`+16` 是否有待处理的台阶。图标帧表位于
-`0x0203FBB4`（`images=`），占 72 字节，在安装器保留于 `0x0203FBFC` 的处理程序下方。
+`0x0203FBB4`（`images=`），占 72 字节。
 
 | 卡带 | `SpawnSpecialObjectEventParameterized` | `ObjectEventSetHeldMovement` | `ObjectEventClearHeldMovement` | `MoveObjectEventToMapCoords` | `RemoveObjectEvent` | `ScriptContext_SetupScript` | `gSelectedObjectEvent` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1295,21 +1334,23 @@ HP 位于最低位 [pokemon.c:3250]；`GetBoxMonData` 会原地解密并重新�
 
 ### 一次使用多个 hook
 
-每个 hook 以函数方式调用它所替换的处理器（`bl` 到 `p_original` 上的 `bx r3`），并通过自己压栈的 `lr` 返回，因此一个 hook 的 `p_original` 可以指向另一个 hook。`--resident turbo-lite+noclip+noencounter` 将 hook 从 `0x0203FC00` 起背靠背排列，把每个 hook 的 `p_original` 写成下一个 hook 的入口（Thumb 位置位），并交给安装器一个 blob，其入口是第一个 hook 的，`p_original` 是最后一个 hook 的。`install-resident`、`install-kept` 和 MOM 的加载器不变。设置项用其 hook 命名：`--resident-param turbo-lite.hold=2`。
+每个 hook 以函数方式调用它所替换的处理器（`bl` 到 `p_original` 上的 `bx r3`），并通过自己压栈的 `lr` 返回，因此一个 hook 的 `p_original` 可以指向另一个 hook。`--resident turbo-lite+noclip+noencounter` 将 hook 从 `0x03002B00` 起背靠背排列，把每个 hook 的 `p_original` 写成下一个 hook 的入口（Thumb 位置位），并交给安装器一个 blob，其入口是第一个 hook 的，`p_original` 是最后一个 hook 的。`install-resident`、`install-kept` 和 MOM 的加载器不变。设置项用其 hook 命名：`--resident-param turbo-lite.hold=2`。
 
 | 规则 | 原因 |
 |---|---|
 | 顺序为 turbo、noclip、shiny、ivs、noencounter | turbo 的回调会在其他 hook 处理完该帧后运行 |
-| 每个 hook 的数据放在 `0x0203FBB4..0x0203FBFC`，然后在代码上方 | 默认值重叠：`shiny`、`ivs` 和 `noclip` 都在 `0x0203FF80` 保存状态 |
+| 每个 hook 的数据从 `0x0203FBB4` 起向上放置 | 默认值重叠：`shiny`、`ivs` 和 `noclip` 都在 `0x0203FF80` 保存状态 |
 | `shiny`、`ivs` 和 turbo 的 `overlay` 最多同时使用一个 | 每个都在 `gMain.oamBuffer[120..127]` 和 OBJ 调色板 15 中绘制 |
 | `follower` 单独运行 | 984 字节：与任何其他 hook 一起会超过存档可容纳的 1004 字节 |
-| 代码适合 `0x0203FC00..0x02040000` | 1024 字节；超过 876 字节后整套要经过存档，超过 1004 字节无处可放 |
+| 代码适合 `0x03002B00..0x03002F00` | 1024 字节；超过 912 字节后整套要经过存档，超过 1004 字节无处可放 |
 
 `turbo-lite`（`asm/resident/turbo-lite.s`）是设置 `TURBO_LITE` 后汇编的 `turbo.s`：相同的 passes、gates、hold 和 budget，但没有 overlay 和 RNG 历史，356 字节对 696 字节。每个 turbo 帧测试都在它上面运行（`tests/test_turbo_lite.py`）；通过链的一帧会运行每个 hook 和 `VBlankIntr` 各一次（`tests/test_resident_chain.py`）。
 
 ### `install-kept`
 
-`asm/install-kept.s`，192 字节，像 `install-resident` 安装自己的 hook 一样安装保存在 `filler_B20` 中的 hook：它读取 `gSaveBlock2Ptr`（该块每次加载都会移动），检查魔数、使校验和留在 `filler_B20` 内的长度以及总和，然后清除 REG_IME，将游戏处理器保留在 `0x0203FBFC`，复制 hook，写入其 `p_original`，并将 `gIntrTable[4]` 指向它。应答是表中找到的处理器；若未安装任何内容则为 `0xBAD0BAD0`。+0 处的 ARM 入口是缓冲脚本的；MOM 的 RAM 脚本运行 +8 处的 THUMB 入口，它将应答指向映像中的某个字。最后两个字按卡带修补：`&gSaveBlock2Ptr` 和 `&gIntrTable[4]`。
+`asm/install-kept.s`，176 字节，像 `install-resident` 安装自己的 hook 一样安装保存在 `filler_B20` 中的 hook：它读取 `gSaveBlock2Ptr`（该块每次加载都会移动），检查魔数、使校验和留在 `filler_B20` 内的长度以及总和，然后清除 REG_IME，复制 hook，
+在其 `p_original` 中写入 `VBlankIntr`，并将 `gIntrTable[4]` 指向它。应答是表中找到的处理器；若未安装任何内容则为 `0xBAD0BAD0`。+0 处的 ARM 入口是缓冲脚本的；MOM 的 RAM 脚本运行 +8 处的 THUMB 入口，它将应答指向映像中的某个字。最后三个字按卡带修补：`&gSaveBlock2Ptr`、
+`&gIntrTable[4]` 和 `VBlankIntr`。
 
     IP_HOST --buffer-script install-kept --version firered
 
@@ -1324,7 +1365,7 @@ HP 位于最低位 [pokemon.c:3250]；`GetBoxMonData` 会原地解密并重新�
 
     +0x00  magic     0x32524B50, "PKR2"
     +0x04  length    the hook's bytes, whole words
-    +0x08  dest      0x0203FC00
+    +0x08  dest      0x03002B00
     +0x0C  entry     u16 offset of the hook's entry
     +0x0E  original  u16 offset of its p_original word
     +0x10  the hook

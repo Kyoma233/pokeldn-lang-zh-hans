@@ -622,6 +622,7 @@ python scripts/pack_app.py
 
 打包陷阱：
 
+- macOS 构建以 macOS 12 为目标：`scripts/check_app.py` 会拒绝需要更新系统的二进制文件。Homebrew 的 Python 就会如此；请用 python.org 或 uv 的 Python 构建。
 - 修剪禁用反射 JSON；`JsonSerializerIsReflectionEnabledByDefault` 恢复它。`DynamicDependency` 保留 PKHeX.Core 的 Gen 3 活动表。
 - macOS 查看器存档是 xz 命名 `flet-macos.tar.gz`；`gui/flet_client.py` 以压缩检测打开它，并删除标记为 `pokeldn-drop` 的过时 `~/.flet/client` 文件夹。
 - 永远不要修剪可执行文件或 PKHeX 助手：两者在 Mach-O 图像之后都携带一个存档。

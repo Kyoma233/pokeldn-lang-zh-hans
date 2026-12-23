@@ -132,6 +132,7 @@ status = run_launcher("bin/frlg_mg_host.py", ["--live", "--keys", args.keys, "--
 | flag | session |
 |---|---|
 | `--save-backup FILE`, `--save-resume-dir DIR` | 将控制台存档写入 `FILE` |
+| `--version emerald` 与 `--save-backup FILE` 或 `--save-restore FILE` | 对运行流式传输绿宝石的控制台做同样的事；恢复时写入的是火红或叶绿的存档 |
 | `--save-restore-emerald FILE` | 把一份绿宝石存档放到控制台最新存档旁边，供同一次启动中随后的 ROM 传输使用 |
 | `--rom-transfer ROM`, `--rom-base ROM` 或 `none`, `--block-repeat N`, `--inter-block-gap-frames N` | 把 ROM 写入正在运行的游戏（[The ROM transfer](rse_switch_build.md#the-rom-transfer)） |
 

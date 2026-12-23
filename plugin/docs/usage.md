@@ -74,6 +74,8 @@ python -m pokeldn --radio esp32:auto swsh-host --offer-file offer.pk8
 ./.venv/bin/python -u bin/frlg_mg_host.py --live --save-restore backup.sav
 ```
 
+在运行流式传输绿宝石的控制台上，两者都要加上 `--version emerald`；此时恢复会把火红或叶绿的存档写回（[回到火红](rse_switch_build.md#returning-to-firered)）。
+
 ### 主机存档
 
 `save-dump` 读取实时存档；`flash-patch` 重写某扇区的具名字节并更新校验与计数器。写入前请先读[从 RAM 快照合成扇区](frlg_rom.md#composing-a-sector-from-a-ram-snapshot)。载荷：[主机上的代码](frlg_rom.md)。

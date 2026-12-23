@@ -58,7 +58,7 @@ search_exclude: true
     POKELDN_RADIO=esp32:auto ./.venv/bin/python -u bin/frlg_mg_host.py --live --version emerald \
         --gift event-pokemon --event-pokemon "WISHMKR Jirachi" --keys PROD_KEYS
 
-编译后的预设通过 `pokeldn.gifts.save(PATH, pokeldn.rse.gift_builder.compile(PRESET[key].state))` 成为文件；活动预设可用 `--export-gift PATH` 导出。绿宝石礼物文件仅有一个变体 `emerald`（[神秘礼物文件](gifts.md)），包含 `card`、`ram_script` 与可选的 `mevent`。原生代码、存档备份、神秘新闻、问卷及火红版的其他预设均被绿宝石拒绝。
+编译后的预设通过 `pokeldn.gifts.save(PATH, pokeldn.rse.gift_builder.compile(PRESET[key].state))` 成为文件；活动预设可用 `--export-gift PATH` 导出。绿宝石礼物文件仅有一个变体 `emerald`（[神秘礼物文件](gifts.md)），包含 `card`、`ram_script` 与可选的 `mevent`。神秘新闻、问卷及火红版的其他预设均被绿宝石拒绝。
 
 ## 待解决
 
