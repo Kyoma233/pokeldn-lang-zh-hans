@@ -1,13 +1,13 @@
-# sha256 of English docs/*.md last packed; check_l10n compares these
+# sha256 of the English docs/*.md last translated into plugin/docs
 "ai_assistants.md" = "e92bc8ae10f1efbe4639866f92d8b21d5fe68ad715dc97a017262ef598e3d121"
 "architecture.md" = "da71507ce8aa45885d7bf56ec75109e9aeeb60de1d0e60ca68be11d601977248"
 "bdsp.md" = "3ce5bb418573360c08f20aee4eacb533ca656030fe8cc82e414e230e851f270e"
 "bdsp_trade.md" = "20d411733f100f8aee185d765916d001e7d45c59a291aaa0f4f8e1f9e2797cc9"
 "frlg.md" = "c349ed2cb86484e040edf33d915563734bbcf5b6a5bff4851786858415d5c477"
-"frlg_gift.md" = "be887567f2dbc0fd4b33fa2e3129a1eef06f62982fa080f7c7f0e741a1836096"
+"frlg_gift.md" = "e6e4ace069bbeb297c85466d12a22644cbb78b57d95838e9bb1bd5f85902139b"
 "frlg_host.md" = "bccffb701b462004cd078371483400e0ec23bb3b11d3da8a0981b5a11075c9d6"
 "frlg_leafgreen.md" = "84d2a4333f8c19dbea02ff169ceca92f6287b313a48e61f8cd53529fe643f1aa"
-"frlg_rom.md" = "86c67c04e79f09d6a3b23f0544f4d502c2c67ceba2cf15cab9a72e4773d046ba"
+"frlg_rom.md" = "074e237d9730e36bb27c9bb1bcd29955f651611a9f487976170114b3dab4fbd0"
 "gift_simulated.md" = "5aa6c030bdc7ab8916a1df8406ad0e323d0451ffdb12bcefd3af37834e05181e"
 "gifts.md" = "ea721fffe490966fcff07a43a4bc06605b67df02020b0903643bc6fbd6dc9a09"
 "gui.md" = "ef34d4cee40f0f5268335ad27b9b17b59a83c25381fbf23f0e562a359bccac63"
