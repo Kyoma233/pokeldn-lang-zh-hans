@@ -35,7 +35,7 @@ XIAO ESP32C6 在 GPIO3 低电平时供电 RF 开关；GPIO14 低电平选择陶�
 
 ### 重置后的 USB 连接（C6，S3）
 
-打开端口会重置 C6 或 S3。使用 ESP-IDF 默认的 `CONFIG_ESP_SYSTEM_BBPLL_RECALIB=y`，启动时会停止时钟 USB 串口/JTAG 的 BBPLL（`recalib_bbpll()`，`esp_system/port/soc/esp32c6/clk.c`），连接可能会保持乱码状态直到拔掉电源（SOF 帧号冻结，`USB_SERIAL_JTAG_INT_RAW` 显示 `0000b5b2` 对比健康状态下的 `0000b50a`）。C6 和 S3 构建将其设置为 `n`（使用 v5.2+ 引导加载器时允许；每个合并镜像都自带）：900/900 次 C6 打开和 300/300 次 S3 打开均得到响应。C3 没有此选项且无故障。
+打开端口会重置 C6 或 S3。使用 ESP-IDF 默认的 `CONFIG_ESP_SYSTEM_BBPLL_RECALIB=y`，启动时会停止时钟 USB 串口/JTAG 的 BBPLL（`recalib_bbpll()`，`esp_system/port/soc/esp32c6/clk.c`），连接可能会保持乱码状态直到拔掉电源（SOF 帧号冻结，`USB_SERIAL_JTAG_INT_RAW` 显示 `0000b5b2` 对比健康状态下的 `0000b50a`）。C6 和 S3 构建将其设置为 `n`（使用 v5.2+ 引导加载器时允许；每个合并镜像都自带）。C3 没有此选项且无故障。
 
 C6 和 S3 构建包含一个 USB 监视器（`usbwatch.c`）：如果 SOF 帧号停滞 2 秒，则重启芯片，下一个 HELLO 将 USB 和时钟寄存器作为 LOG 行输出。它在第一个 SOF 帧或第一个从电缆读取的主机字节时 armed，且当蓝牙主机已连接时绝不会重启：插在充电器上的板子看不到 SOF 帧，并且在固件 1.7.0 之前，蓝牙主机的字节会将其 armed，因此在 iPhone 应用下 C6 在充电器上每 2 到 3 秒重启一次。使用 `POKELDN_USB_BEACON=1` 构建时，任一镜像还会每秒将这些寄存器作为厂商动作帧广播到 `03:55:53:42:57:00`（布局见 `usbwatch.c`），`esp32_sniff.py --mac 03:55:53:42:57:00` 会在 USB 失效时保持接收。
 
@@ -172,10 +172,10 @@ Kind 2 没有分片（字节 124 为 0），只有 AES-GCM 头部。在屏幕命
 无论是否有 QoS（[站点的广播](ldn.md#a-stations-broadcasts)）。
 零售 ESP32-S3 在安装的组密钥下已经解密后交给它们，
 Protected 位、CCMP 头部和 MIC 保留（FireRed ARP 为 76 字节）；
-从固件 1.9.1 开始，紧跟在 CCMP 头部之后以 SNAP 头部开头的主体
-被当作明文处理，就像主机的 `accept_decrypted_ccmp` 所做的那样。
-固件 1.9.0 会丢弃它们，控制台在认证后出现通信错误并离开。
-控制台压缩其数据报的大部分（在一次 Wonder Card 会话中为 1056/1363）；
+紧跟在 CCMP 头部之后以 SNAP 头部开头的主体
+被当作明文处理，就像主机的 `accept_decrypted_ccmp` 所做的那样。广播被丢弃的
+控制台会在认证后出现通信错误并离开。
+控制台压缩其数据报的大部分；
 解码器上下文为 38464 字节，带有 1 KB 字面缓冲。
 主机压缩的数据报作为 zstd 帧的一个原始块发出。
 引擎的状态约为 41 KB，从堆中在开始时分配，连同解码器一起。
@@ -303,7 +303,7 @@ SSD1306 128x64 OLED 可选，I2C 接口（SSD1315 和 SSD1309 模块也可用）
 
 常见的四针模块自带电压调节器和上拉电阻；其地址电阻选择 0x3C（丝印 0x78）或 0x3D（0x7A）。固件设置段重映射（`A1`）、反转 COM 扫描（`C8`）和替代 COM 引脚（`DA 12`）。ESP32-C3 0.42 英寸 OLED 板的 72x40 面板显示帧的列 30..101 和行 24..63。
 
-每次 HELLO 都会重置场景（`radio.c` 的 `CMD_HELLO`），因此主机会在每次打开开发板时发送一次，并从该回复中读取固件版本（`esp32_wlan.board_info`）。启动器会在打开开发板之前显示其提供内容；`esp32_wlan.display` 会保留这些命令，并由 `use` 在打开后的 HELLO 之后发送。以前只要 PKHeX 和精灵图足够热、先完成，这些命令就会被丢掉，第二次启动时通常就是这种情况（issue #87）。
+每次 HELLO 都会重置场景（`radio.c` 的 `CMD_HELLO`），因此主机会在每次打开开发板时发送一次，并从该回复中读取固件版本（`esp32_wlan.board_info`）。启动器会在打开开发板之前显示其提供内容；`esp32_wlan.display` 会保留这些命令，并由 `use` 在打开后的 HELLO 之后发送，因为 HELLO 会丢掉它们。
 
 每个面板运行相同的场景（`scene.c`）、相同的时序和相同的音效提示；只有布局数字不同。每个场景由一个函数根据保存面板尺寸和各部分位置的 `view_t` 绘制。72x40 视图是紧凑的：一行最多 12 个字符的标题和半尺寸精灵。彩色面板（`panel_spi.c`）按整数倍绘制 128x64 帧，点亮像素为 `#47AEFA`、背景为 `#0B0B0D`（`screen.h` 中的 `SCREEN_LIT_RGB`、`SCREEN_DARK_RGB`），与应用镜像使用的两种颜色相同。`tools/ldn/screen_preview.py OUT.gif [--panel 72x40]` 离线渲染脚本会话；`tests/test_screen_render.py` 将应用的镜像（`pokeldn.app.screen_render`）与固件在两种视图上的画面和提示逐帧、逐提示对照。
 
@@ -419,6 +419,16 @@ M5Stack StickS3 是一块 ESP32-S3-PICO-1（8 MB flash），带 1.14 英寸 135x
 | KEY2，侧键：开关音效，重启后保留 | GPIO12 |
 
 面板转为横向（240x135），以 1.875 倍显示 128x64 帧（240x120）：若用 2 倍，21 字符一行会裁掉两端。除非每次命令后 CS 拉高，否则面板无显示（背光仍亮）。GPIO21 是其复位，因此此构建没有 LED。编解码器以 -4 dB 播放 szpi 开发板的提示音。手动烧录时，按住电源键直到绿色 LED 闪烁，再松开。一位贡献者的 StickS3 已能显示场景、播放提示音，并与 Switch 完成过交换。
+
+### Atom Echo
+
+M5Stack Atom Echo（ESP32-PICO-D4）带有一个 NS4168 I2S 扬声器功放，接线为 BCLK GPIO19、
+DATA GPIO22 和 LRCK GPIO33。**不要**把默认的 `pokeldn-radio.bin` 烧录到它或任何在 GPIO22 上接有 I2S
+功放的经典 ESP32 开发板上：默认 OLED 构建会在 GPIO21/GPIO22 上探测 I2C，并驱动扬声器。请在 `esp32` 目标上使用
+`POKELDN_DISPLAY=ATOMECHO`（`pokeldn-radio-atomecho.bin`），它会跳过 OLED 探测，将 GPIO19/22/33
+保持为低电平，读取 GPIO39 上的正面按钮，并跳过 GPIO2 LED（对于无屏幕的自定义开发板，`esp32` 上也接受
+`POKELDN_DISPLAY=NONE`）。其 FT232 USB 桥在 921600 波特率下可能不稳定；如果波特率切换失败，请向
+`esptool` 传入 `--baud 115200`，并设置 `POKELDN_ESP32_BAUD=0`（或在设置中选择 115200）。
 
 ## 构建与烧录
 

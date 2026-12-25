@@ -260,6 +260,7 @@ with network.join(COMM_ID, keys=args.keys, password=PASSPHRASE, name="My game") 
 | `t` | the server clock, seconds |
 | `receive(slot, message)` | a 32-byte header plus body from `slot` |
 | `sent(slot)` | messages queued for `slot` since the last call |
+| `choose(slot)` | 可选（1.15）：为主机所操作的玩家槽位给出 `(move, position, boss_move, boss_position)`；没有它时，那只宝可梦和 Boss 互相使用各自的第一个招式 |
 
 插槽：0 为程序的宝可梦，1 为老板，2 为玩家主机，3 和 4 为伙伴。异常会停止服务，玩家主机会与自己的宝可梦对战。
 
@@ -392,6 +393,7 @@ API 的格式为 `major.level`；插件的 `api` 是其所需的最低版本。�
 | 1.12 | `Tool` 的 `activity` 和 `variant`（参见 [A tool's row](#a-tools-row-112)） |
 | 1.13 | `run_launcher`、`pokeldn.switch.cartridge.read`，以及 `bin/frlg_mg_host.py` 的 ROM 标志（参见 [Running a launcher](#running-a-launcher-113)） |
 | 1.14 | `add_firmware`（参见 [A board firmware](#a-board-firmware-114)） |
+| 1.15 | 战斗服务器的 `choose`（参见 [A battle server](#a-battle-server)） |
 
 ## API 版本 1
 

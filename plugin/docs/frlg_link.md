@@ -111,7 +111,7 @@ IDLE x75    -> the host pulls the party
 
 ## 通告速率集
 
-缺少 6、9 和 12 Mbit/s 的关联响应会让掌机在关联后 2.9 到 3.9 秒离开 LDN，此时 Pia 会话已经完成：76 次此类关联中有 42 次离开；带有这些速率的 284 次关联中有 0 次离开。信标和掌机的请求速率集都不重要。掌机究竟需要其中哪些速率尚不清楚。ESP32 softAP 携带全部十二个（[hardware_esp32.md](hardware_esp32.md)）。
+缺少 6、9 和 12 Mbit/s 的关联响应会让掌机在关联后 2.9 到 3.9 秒离开 LDN，此时 Pia 会话已经完成，大约一半的会话会这样离开；带有这些速率时则会留下。信标和掌机的请求速率集都不重要。掌机究竟需要其中哪些速率尚不清楚。ESP32 softAP 携带全部十二个（[hardware_esp32.md](hardware_esp32.md)）。
 
 主机通告 Switch 速率集（1B 2B 5.5B 11B 6 9 12 18，扩展 24 36 48 54）。信标头部携带元素 0、1 和 3（41 字节）；Switch 的其他元素是可选的。带 WMM 的信标会让掌机发送 QoS 数据帧，其 TID 会进入 CCMP nonce 和 AAD。在隐私能力下没有 RSN 的探测响应会让掌机的关联请求得不到应答。`host_pia` 单播 type 5 Update Session。
 
