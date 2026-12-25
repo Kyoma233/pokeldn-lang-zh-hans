@@ -3,7 +3,7 @@ title: AI 助手
 ---
 # AI 助手
 
-pokeldn 可以让本机上的 AI 助手（Claude、ChatGPT、Gemini、Cursor、LM Studio…）替你使用应用：主持或加入交换、排队神秘礼物、制作宝可梦、开始和停止会话、读取日志、更改设置，以及打开固件安装。它使用多数助手都支持的 Model Context Protocol（MCP）。默认关闭。
+pokeldn 可以让本机上的 AI 助手（Claude、ChatGPT、Gemini、Cursor、LM Studio…）替你使用应用：主持或加入交换、排队神秘礼物、制作宝可梦、开始和停止会话、读取日志、编写火红／叶绿模组、更改设置，以及打开固件安装。它使用多数助手都支持的 Model Context Protocol（MCP）。默认关闭。
 
 ## 打开
 
@@ -34,13 +34,15 @@ pokeldn 可以让本机上的 AI 助手（Claude、ChatGPT、Gemini、Cursor、L
 | `list_raid_events` | 浏览已下载的朱/紫太晶团体战活动与剑/盾旷野地带新闻 |
 | `list_saves`、`inspect_save` | 列出火红/叶绿存档，并查看训练家、队伍和盒子 |
 | `gts_status` | 只读查看 GTS 中继状态、你的上架/报价以及开放上架 |
+| `list_mods`、`choose_mod`、`check_mod` | 查看火红／叶绿模组，选择要发送的模组，检查 `.pokemod` 文件。添加别人的模组仍由你本人完成 |
+| `mod_kit`、`create_mod`、`read_mod_project`、`write_mod_file`、`build_mod` | 用 C 编写[模组](frlg_mods.md#make-a-mod)并生成；只能写入模组项目的文本文件 |
 | `list_macros` | 列出已保存的 Switch 控制器宏 |
 | `list_boards`、`install_firmware` | 查看开发板并打开固件安装，由你在应用中确认 |
 | `open_page` | 显示应用的某一页 |
 
 ### 资源与提示词
 
-支持 MCP 资源的助手可以读取 `pokeldn://status`、`pokeldn://session/log`、`pokeldn://catalog`、`pokeldn://settings`、`pokeldn://bank`，以及任意文档页 `pokeldn://docs/{name}`（例如 `pokeldn://docs/gui` 或 `pokeldn://docs/sv`）。内置提示词（`host_trade`、`send_mystery_gift`、`import_showdown_team`、`diagnose_session`）为常见任务提供引导流程。
+支持 MCP 资源的助手可以读取 `pokeldn://status`、`pokeldn://session/log`、`pokeldn://catalog`、`pokeldn://settings`、`pokeldn://bank`，以及任意文档页 `pokeldn://docs/{name}`（例如 `pokeldn://docs/gui` 或 `pokeldn://docs/sv`）。内置提示词（`host_trade`、`send_mystery_gift`、`import_showdown_team`、`make_a_mod`、`diagnose_session`）为常见任务提供引导流程。
 
 启动会话会经过与按「开始」相同的检查。控制台前的人仍需按控制台步骤操作，助手会把这些步骤读给你听。
 

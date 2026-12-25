@@ -1,7 +1,7 @@
 ---
 title: LeafGreen
 parent: FireRed and LeafGreen
-nav_order: 6
+nav_order: 7
 ---
 
 # 叶绿

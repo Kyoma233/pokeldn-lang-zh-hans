@@ -305,9 +305,9 @@ SSD1306 128x64 OLED 可选，I2C 接口（SSD1315 和 SSD1309 模块也可用）
 
 每次 HELLO 都会重置场景（`radio.c` 的 `CMD_HELLO`），因此主机会在每次打开开发板时发送一次，并从该回复中读取固件版本（`esp32_wlan.board_info`）。启动器会在打开开发板之前显示其提供内容；`esp32_wlan.display` 会保留这些命令，并由 `use` 在打开后的 HELLO 之后发送，因为 HELLO 会丢掉它们。
 
-每个面板运行相同的场景（`scene.c`）、相同的时序和相同的音效提示；只有布局数字不同。每个场景由一个函数根据保存面板尺寸和各部分位置的 `view_t` 绘制。72x40 视图是紧凑的：一行最多 12 个字符的标题和半尺寸精灵。彩色面板（`panel_spi.c`）按整数倍绘制 128x64 帧，点亮像素为 `#47AEFA`、背景为 `#0B0B0D`（`screen.h` 中的 `SCREEN_LIT_RGB`、`SCREEN_DARK_RGB`），与应用镜像使用的两种颜色相同。`tools/ldn/screen_preview.py OUT.gif [--panel 72x40]` 离线渲染脚本会话；`tests/test_screen_render.py` 将应用的镜像（`pokeldn.app.screen_render`）与固件在两种视图上的画面和提示逐帧、逐提示对照。
+每个面板运行相同的场景（`scene.c`）、相同的时序和相同的音效提示；只有布局数字不同。每个场景由一个函数根据保存面板尺寸和各部分位置的 `view_t` 绘制。72x40 视图是紧凑的：一行最多 12 个字符的标题和半尺寸精灵。灰色用 4x4 有序抖动（`fb_tone`，17 级）。精灵会遮住它后面的内容：SPRITE 根据点亮的像素得出其主体（从边界出发、任何未点亮路径都到不了的每个像素，再向外一圈）。放不下的文字会滑到末尾再滑回来。彩色面板（`panel_spi.c`）按整数倍绘制 128x64 帧，点亮像素为 `#47AEFA`、背景为 `#0B0B0D`（`screen.h` 中的 `SCREEN_LIT_RGB`、`SCREEN_DARK_RGB`），与应用镜像使用的两种颜色相同。`tools/ldn/screen_preview.py OUT.gif [--panel 72x40]` 离线渲染脚本会话；`tests/test_screen_render.py` 将应用的镜像（`pokeldn.app.screen_render`）与固件在两种视图上的画面和提示逐帧、逐提示对照。
 
-一个精灵球会在 900 毫秒内左右左摇晃三次，表示正在捕获：搜索时每 3 秒一次，空闲场景每 4 秒一次，以及收到的球落下后、打开之前一次。
+持续显示会在 300 毫秒内淡入。一个精灵球会在 900 毫秒内左右左摇晃三次，表示正在捕获：搜索时每 3 秒一次，空闲场景每 4 秒一次，以及收到的球落下后、打开之前一次。
 
 没有主机命令时，屏幕显示收音机状态：空闲、加入中或托管中、已链接，并统计每个方向的帧数。在收音机活动或动画播放时，以及最后一次 DISPLAY、HELLO 或 BOOT 按下后 60 秒内，屏幕处于最大亮度；之后调暗到对比度 1，预充 `22`（`81 01 D9 22`），600 秒后关闭（`AE`）。较低的预充会导致闪烁。彩色面板的背光由 5 kHz 的 LEDC PWM 驱动：开启时 95%，调暗时 12%，关闭时 0。空闲场景每 60 秒移动 2 像素以防止烧屏。`tests/test_esp32_screen.py` 保存这些计时。
 
@@ -324,12 +324,12 @@ DISPLAY（`0x0E`）携带一个操作：
 | show | id | drawn |
 |---|---|---|
 | auto | 0 | 收音机的状态 |
-| trade | 1 | 插槽 0，显示 "offering" 和 line |
-| traded | 2 | 插槽 0 离开其球（2.1 秒），数据包交叉直到保持，一个球落下（0.6 秒）、摇晃（0.4 秒）并打开（0.6 秒），然后插槽 1 "received" 10 秒 |
+| trade | 1 | 插槽 0 从一个光点中长大，然后显示 "offering" 和 line |
+| traded | 2 | 插槽 0 化为光，进入它的球并离开（2.1 秒），数据包沿转动的双螺旋交叉直到保持，一个球落下并弹起（0.6 秒）、摇晃（0.4 秒），并在插槽 1 的剪影上打开（0.6 秒），然后插槽 1 "received!" 10 秒 |
 | gift | 3 |  holding 插槽 2 的 Wonder Card |
-| gifted | 4 | 卡片离开，然后 "delivered!" |
+| gifted | 4 | 卡片旋转进入主机（0.9 秒），然后一个礼物盒在 "delivered!" 下打开 |
 | arrived | 5 | 等待的 traded 或 gifted show 带其球进来 |
-| lobby | LOBBY | 插槽 0, title, name, stars, "joined/seats" 和 code |
+| lobby | LOBBY | 光柱中的插槽 0、title、name、stars、每个已入座位置一个球、每个空位一个环、"joined/seats" 和 code |
 
 show 等待 playing traded 或 gifted show；show 在收音机返回空闲时结束。
 
@@ -345,7 +345,7 @@ show 等待 playing traded 或 gifted show；show 在收音机返回空闲时结
 | Scarlet/Violet | `8001010e` | 19.8 s | none ([Scarlet and Violet](sv.md#the-trade)) |
 | Legends Z-A | the fourth step | 26.2 s | the next `01 01` preview ([Legends Z-A](za.md#a-trade-with-a-retail-console)) |
 
-时间是手动标记的（最多晚 2 秒）。启动器在动画后的消息调用 `arrived`。精灵是 PokeAPI 的 FireRed/LeafGreen 版本，种族编号在 386 之前使用 FireRed/LeafGreen 版本，之后使用默认版本，裁剪、缩放到最多 64（卡片上为 40）并阈值为单色，保留内部线条为暗色。`tools/ldn/esp32_screen.py --port PORT` 在板子上播放交易和礼物；`tools/ldn/screen_preview.py OUT.gif` 离线渲染脚本会话。
+时间是手动标记的（最多晚 2 秒）。启动器在动画后的消息调用 `arrived`。精灵是 PokeAPI 的 FireRed/LeafGreen 版本，种族编号在 386 之前使用 FireRed/LeafGreen 版本，之后使用默认版本，裁剪、缩放到最多 64（卡片上为 40）并阈值为单色，保留内部线条为暗色，阴影区域用棋盘格表示（在 4 以内低于最亮像素的 75%，除非那是精灵的 45%）。`tools/ldn/esp32_screen.py --port PORT` 在板子上播放交易和礼物；`tools/ldn/screen_preview.py OUT.gif` 离线渲染脚本会话。
 
 ### 音效
 

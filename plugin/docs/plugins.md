@@ -32,7 +32,7 @@ title: Plugins
    "sha256": "64 hex digits", "size": 46302, "icon": "https://.../icon.png", "homepage": "https://..."}]}
 ```
 
-缺少 `id`、`version`、HTTPS `download` 或 `sha256` 的条目，或重复的 id 会被忽略；`schema` 不是 1 的会被拒绝；SHA-256 不匹配的下载在读取前会被拒绝；id 与条目不符的包会被拒绝。风险提示和签名检查仍会运行。来源在启动时（设置、更新开启）和刷新时读取；最后的列表缓存在 `plugins/.source-cache/`，跟随列表是 `plugins/.sources.json`。插件从其来源更新；从文件安装的插件，从第一个列出它的来源更新，否则从其 `updates` 字段更新。
+缺少 `id`、`version`、HTTPS `download` 或 `sha256` 的条目，或重复的 id 会被忽略；`schema` 不是 1 的会被拒绝；SHA-256 不匹配的下载在读取前会被拒绝；id 与条目不符的包会被拒绝。`plugins` 旁边的 `mods` 列表以同样方式提供火红／叶绿模组（[通过来源分享](frlg_mods.md#share-through-a-source)）。风险提示和签名检查仍会运行。来源在启动时（设置、更新开启）和刷新时读取；最后的列表缓存在 `plugins/.source-cache/`，跟随列表是 `plugins/.sources.json`。插件从其来源更新；从文件安装的插件，从第一个列出它的来源更新，否则从其 `updates` 字段更新。
 
 ```bash
 python scripts/plugin_source.py my-plugin-1.0.0.pokeplugin -o pokeldn-source.json --name "My plugins" \
@@ -81,7 +81,7 @@ Tool("my-lan-trade", "Trade over my LAN", "lan.py", "Trades over this computer's
 
 | axis | options | buttons |
 |---|---|---|
-| `role` | `host`, `join` | Your console: Joins (pokeldn hosts), Hosts (pokeldn joins) |
+| `role` | `host`, `join` | 由谁主持：pokeldn（你的主机加入）、主机（pokeldn 加入） |
 | `link` | `board`, `lan`, `online` | Connection: Board, Wi-Fi with no board, Online |
 | `mode` | `quests`, `encounters` | Mode |
 

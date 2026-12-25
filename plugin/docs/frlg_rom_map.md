@@ -1,7 +1,7 @@
 ---
 title: The ROM map
 parent: FireRed and LeafGreen
-nav_order: 4
+nav_order: 5
 ---
 
 保留 YAML frontmatter 原样（若有，本段并无）。

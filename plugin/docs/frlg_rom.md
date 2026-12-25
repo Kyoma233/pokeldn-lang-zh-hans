@@ -1,7 +1,7 @@
 ---
 title: Code on the console
 parent: FireRed and LeafGreen
-nav_order: 3
+nav_order: 4
 ---
 
 # 主机上的代码

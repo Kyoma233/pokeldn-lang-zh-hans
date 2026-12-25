@@ -8,10 +8,9 @@ title: Mystery Gift files
 
 ## Desktop app
 
-在游戏的神秘礼物页面上使用 **Use a preset**、**Official events**、**Build your own** 或 **Open a file**。
-火红／叶绿工具还提供游戏增强功能。发送新的一组会替换正在运行的一组。
+游戏的神秘礼物页面有带搜索和分组的现成**礼物**、剑／盾上的**官方活动**、用于表单的**创建**，以及**我的礼物**。保留到我的礼物、添加文件或拖入的文件会把礼物放入 `Documents/pokeldn/Gifts`。游戏增强和改动位于[模组](frlg_mods.md)页面的“调整”下。
 
-读取存档提供 Trainer ID（TID）和 Secret ID（SID）、训练师详情和游玩时间，以及最后保存的队伍的性格、IV 和 EV，同时保持存档完整（[Reading the save](frlg_rom.md#reading-the-save)）。
+你的存档中的“读取”提供 Trainer ID（TID）和 Secret ID（SID）、训练师详情和游玩时间，以及最后保存的队伍的性格、IV 和 EV，同时保持存档完整（[Reading the save](frlg_rom.md#reading-the-save)）。
 
 `.wc3` 和 `.wc8` 文件即使以 `{` 开头也作为二进制读取。自定义副本将预设复制到表单中，当表单可以表达时：所有 Sword/Shield 预设，以及仅由无条件表单步骤组成的 FRLG 卡片。
 

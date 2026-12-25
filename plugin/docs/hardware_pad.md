@@ -84,6 +84,25 @@ Switch 的握手顺序为：0x02、0x08、0x10 在 0x6000 和 0x6050、0x03（0x
 
 编译器会展开重复内容，合并相邻具有相同报告的条目，并将超过 65535 ms 的保持时间分割。展开后超过 8192 个条目的宏将被拒绝。两个相同按键之间的 `after: 0` 会将它们合并为一次保持。`version` 比读取器版本新的文件会被拒绝。
 
+## Pokemon Automation
+
+[Pokémon Automation](https://github.com/PokemonAutomation) 的电脑控制会监视采集卡并按下按钮。手柄开发板以两种方式为它服务。
+
+**在开发板上运行它的程序。** `pokeldn.pad.sysbot` 在 `127.0.0.1:6000` 上作为 sys-botbase 3 控制器应答。控制页面的“允许 Pokémon Automation 使用开发板”或 `pad.py --automation` 会启动它；在电脑控制中，选择控制器 `TCP: sys-botbase` 并输入该地址。它只在本机监听，一次只接受一个连接。
+
+| 以 CR LF 结束的行 | 开发板的动作 |
+|---|---|
+| `getVersion` | 回答以 `3.` 开头的版本，电脑控制要求如此 |
+| `ping N` | 回答 `ping N` |
+| `cqControllerState HEX` | 将一个状态加入队列：序号、毫秒和 libnx 按键位（各为 u64），然后是左摇杆 x、y 和右摇杆 x、y（s16，向上为正），小端序 |
+| `cqCancel`、`detachController` | 清空队列并松开所有按键 |
+| `cqReplaceOnNext` | 下一个状态替换队列，中间不松开按键 |
+| 其他 | 忽略；不读取主机内存，因此需要读取内存的程序无法工作 |
+
+一个状态会保持其指定的时间，并在下一个状态发出后以 `cqCommandFinished N` 应答。时间表由主机保存，而不是开发板：一次按下从报告到达时开始，最多偏差一个蓝牙间隔（15 到 30 毫秒）。电脑控制对这个控制器假定为 0 毫秒；它的“Wired Controller Timing Variation”设置会加宽按下时间。第一条命令会停止开发板正在播放的宏，队列中还有命令时会拒绝宏。开发板丢失时连接会关闭，程序随之停止。
+
+**把它的文件用作宏。** `pokeldn.pad.computer_control` 可导入录制（“Record Keyboard Controller”）、保存的控制器表格和保存的连发宏表格，均为 `.json`，对应控制器 `NS1: Pro Controller`。相邻的行保持合并，因此时序与文件一致。Joy-Con 文件，以及按键 `GL`、`GR`、`C`、`SL` 和 `SR`，会被拒绝。
+
 ## 上位机侧
 
 在 macOS 上，当链路打开时手柄板断电（例如从 Switch 上拔下），CoreBluetooth 可能会使读取或写入处于挂起状态且没有错误。服务会在限制时间内应答每个请求（`status` 5 s，`play` 120 s，`scan` 20 s，其余包括 connect 为 40 s）。超过限制后，服务会关闭链路，让手柄板重新广播，并回复错误。应用的客户端会在 150 s 后停止等待。
@@ -92,6 +111,7 @@ Switch 的握手顺序为：0x02、0x08、0x10 在 0x6000 和 0x6050、0x03（0x
     ./.venv/bin/python tools/switch/pad.py HOME wait:1 'RIGHT*3' A
     ./.venv/bin/python tools/switch/pad.py hold:B:2 stick:L:-1:0:0.5
     ./.venv/bin/python tools/switch/pad.py --play soft_reset.pokemacro
+    ./.venv/bin/python tools/switch/pad.py --automation
     ./.venv/bin/python tools/switch/pad.py --stop --status
 
 macOS 会在负责的应用未声明 `NSBluetoothAlwaysUsageDescription` 时终止打开蓝牙的进程，这种情况发生在嵌入其他应用的终端中。`pad.py --make-app PATH` 会写出一个运行该服务的小应用；用 `open` 打开一次并允许蓝牙，之后 `pad.py` 调用和源码检出中的应用就可以使用它。

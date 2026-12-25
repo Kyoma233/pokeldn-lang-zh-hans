@@ -361,6 +361,8 @@ HBlank DMA 需要其表之前 64 行处停止；之前没有这样做时，金�
 
 ### 游荡的宝可梦
 
+应用中：[模组](frlg_mods.md)。
+
 `--roamers` 将 `asm/rom/roamers.c`（6.8 KiB，2 个区块）写入 `0x08F80000`，位于 Kanto 3D 之后，安装
 `asm/resident/roamers-hook.s`，并绑定妈妈的 RAM 脚本。地图上最多六只野生宝可梦会在其
 草地、洞穴和水中四处走动，随机遭遇停止。关闭游戏后它即消失。一次只安装一个常驻钩子：
@@ -401,6 +403,8 @@ HBlank DMA 需要其表之前 64 行处停止；之前没有这样做时，金�
   110 秒后关闭。
 
 ### Minecraft
+
+应用中：[模组](frlg_mods.md)。
 
 `--minecraft` 将 `asm/rom/minecraft.c`（15.6 KiB，4 个区块）写入 `0x08F90000`，位于游荡的宝可梦之后，安装
 `asm/resident/minecraft-hook.s`，并绑定妈妈的 RAM 脚本。玩家面前的东西可以按方块挖掘和建造，
@@ -476,6 +480,8 @@ HBlank DMA 需要其表之前 64 行处停止；之前没有这样做时，金�
 与其他礼物一样传输；从房子里的物品启动礼物，是在 mGBA 中用法文版火红测试的。
 
 ### DOOM
+
+应用中：[模组](frlg_mods.md)。
 
 `--doom` 将带有 Squashware E1M1 的 GBADoom 以 LZMA 形式写入 `0x089DA000`，即游戏未使用的 ROM
 （[LZMA 流](rse_switch_build.md#the-lzma-stream)），并让卧室的游戏机启动它
@@ -598,7 +604,7 @@ GameData 携带简易聊天档案与卡片统计 [mystery_gift.c:361]。`--game-
 
 ## 存档备份与恢复
 
-神秘卡片、好友会话会将主机的整个 128 KiB 存档芯片复制到主机，或将 `.sav` 写入芯片并让游戏加载并保存它；不发送卡片。`asm/save-backup.s` 和 `asm/save-restore.s` 移植自 GB-Link Team 的 `cards/savebackup.s` 和 `cards/saverestore.s` (GPL-3.0)；主机端为 `pokeldn.frlg.gift.save_transfer`（`--save-backup FILE`、`--save-restore FILE`），应用端为 Your save 标签页（[Your saves](gui.md#your-saves)）。两者均在所有十二个卡带上运行（[存档备份与恢复](frlg_rom_map.md#save-backup-and-restore)）。
+神秘卡片、好友会话会将主机的整个 128 KiB 存档芯片复制到主机，或将 `.sav` 写入芯片并让游戏加载并保存它；不发送卡片。`asm/save-backup.s` 和 `asm/save-restore.s` 移植自 GB-Link Team 的 `cards/savebackup.s` 和 `cards/saverestore.s` (GPL-3.0)；主机端为 `pokeldn.frlg.gift.save_transfer`（`--save-backup FILE`、`--save-restore FILE`），应用端为“你的存档”页面（[Your saves](gui.md#your-saves)）。两者均在所有十二个卡带上运行（[存档备份与恢复](frlg_rom_map.md#save-backup-and-restore)）。
 
 ### 令牌编码
 
