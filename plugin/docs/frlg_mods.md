@@ -229,7 +229,7 @@ max = 9999
 C 中的 `option(run)` 为 0 或 1，`option(rate)` 是在 `values` 中的位置，`option(seed)` 是那个数字。`help` 和 `group` 是
 可选的。从命令行：`bin/frlg_mg_host.py --mod my-mod-1.0.pokemod --mod-options run=off,rate=x4`。
 
-看起来会使用存档内存的 ROM 会被拒绝：在 Switch 上，那个窗口就是火红或叶绿的存档。请生成不带存档的自制程序。
+看起来会使用存档内存的 ROM 会被拒绝：在 Switch 上，那个窗口就是火红或叶绿的存档。请生成不带存档的自制程序。自身代码似乎会使用该区域的小型模组会被接受，并显示红色警告；游戏自己的存档函数不算在内。
 
 ## .pokemod 文件
 

@@ -278,6 +278,39 @@ BIOS 软复位在客户中运行，因此没有主机代码查看新头。以游
 | 游戏代码 `BPRE`，有软件时钟 | 无消息 |
 
 
+## 红宝石和蓝宝石
+
+`tools/rse/pokeruby_switch.patch`（相对 pret/pokeruby 提交 `5784633c`）和
+`tools/rse/ruby_switch_build.py` 为全部十种拉丁语系 Switch 卡带构建红宝石（`AXVE`）和蓝宝石（`AXPE`），使用 `GAME_REVISION=10`：
+
+    ./.venv/bin/python tools/rse/ruby_switch_build.py --tree ~/pokeruby_switch --agbcc ~/agbcc \
+        --version both --cart all --cpp /opt/homebrew/bin/cpp-16 --compare
+
+红宝石和蓝宝石没有 GBA 无线适配器驱动，也没有神秘礼物菜单。构建会把
+`librfu_sio32id.o` 和 `librfu_intr.o` 链接进卡带 `SIO32ID`
+地址处的 `sloop_rfu` 段（`ld_script_switch.txt`，位于 `0x081DCB50` 的 `script_data` 之后），因此应用的三处
+载入期补丁会落在 `rom_transfer.with_wrapper_patches` 所期望的准确指令上。
+由于这两个函数都不会被调用，流式传输的 ROM 上不需要重定位 `gSTWIStatus`。
+
+`#if REVISION >= 0xA` 下的改动（全部六个原版 `compare` 构建——红宝石和蓝宝石各自的 rev 0、1 和 2——仍逐字节一致）：
+
+- **系统调用与存档（`src/sloopsvc.c`、`src/save.c`、`src/main.c`）：** `svc_WriteSector`、
+  `svc_ReplaceSector`、`svc_FinishSave`、`svc_SetSaveBlock2(&gSaveBlock2)`、`svc_BadWordCheck`
+  （`src/naming_screen.c`）、`svc_SetStarter`（`src/battle_setup.c`）、黑色启动背景，以及
+  `DestroyTask` 边界检查（`src/task.c`）。
+- **与火红存档共存（`sFireRedSlot`）：** 红宝石／蓝宝石的 `SaveBlock2`（`0x890`）和
+  `SaveBlock1` 末块（`0xC40`）比火红的（`0xF24` 和 `0xEE8`）更短。由于补零的红宝石／蓝宝石扇区 0 否则会通过火红的 `0xF24` 校验和，构建（以及
+  `bin/frlg_mg_host.py --save-restore-rs`）会在扇区 0 的偏移 `0xF20` 写入 `0x57535352`（越过
+  `0x890`，仍在 `0xF24` 之内）。随后火红会拒绝红宝石／蓝宝石槽并加载自己的副本，
+  而红宝石／蓝宝石会检测火红的槽（`IsFireRedSector`）并跳过其奇偶校验。
+- **软件时钟（`src/rtc.c`）：** 与绿宝石相同，在没有附加 GPIO 端口时读取 `gSaveBlock2.playTime*`。
+- **流式传输：** 红宝石和蓝宝石有 3,759 个非 `0xFF` 块（`0xFFD` 之前有 334 个空闲尾块，足以容纳全部十种拉丁语系卡带的活动块和返回块）。对于对照火红 BPRE 的红宝石 BPRE，LZMA 流为 3,086 条消息（3,092,851 字节），unicorn 下每次调用峰值 97,693 条指令，没有消息超过其静默帧，也没有失败的块。
+
+在模拟的英文火红控制台上，`pokeruby_switch_BPRE.gba`、
+`pokesapphire_switch_BPRE.gba`，以及一份用于测试软件时钟、头为 `BPRE` 的副本，都能启动，
+三处包装器补丁均完整，`sErrorStatus == 0`，`sFireRedSlot == 1`，并在火红副本完好的旁边加载恢复的
+红宝石／蓝宝石存档。
+
 ## 未解决
 
 - 零售控制台上的[火红副本](#the-firered-copy)、软件时钟，以及绿宝石下的两种存档会话。

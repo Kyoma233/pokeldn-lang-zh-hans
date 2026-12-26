@@ -32,7 +32,7 @@ title: Plugins
    "sha256": "64 hex digits", "size": 46302, "icon": "https://.../icon.png", "homepage": "https://..."}]}
 ```
 
-缺少 `id`、`version`、HTTPS `download` 或 `sha256` 的条目，或重复的 id 会被忽略；`schema` 不是 1 的会被拒绝；SHA-256 不匹配的下载在读取前会被拒绝；id 与条目不符的包会被拒绝。`plugins` 旁边的 `mods` 列表以同样方式提供火红／叶绿模组（[通过来源分享](frlg_mods.md#share-through-a-source)）。风险提示和签名检查仍会运行。来源在启动时（设置、更新开启）和刷新时读取；最后的列表缓存在 `plugins/.source-cache/`，跟随列表是 `plugins/.sources.json`。插件从其来源更新；从文件安装的插件，从第一个列出它的来源更新，否则从其 `updates` 字段更新。
+缺少 `id`、`version`、HTTPS `download` 或 `sha256` 的条目，或重复的 id 会被忽略；`schema` 不是 1 的会被拒绝；SHA-256 不匹配的下载在读取前会被拒绝；id 与条目不符的包会被拒绝。内置来源的包，除非由 Decrypt 的密钥签名（指纹 `J4LO-AFRT-JCX3-7N7V`），否则会被拒绝。`plugins` 旁边的 `mods` 列表以同样方式提供火红／叶绿模组（[通过来源分享](frlg_mods.md#share-through-a-source)）。风险提示和签名检查仍会运行。来源在启动时（设置、更新开启）和刷新时读取；最后的列表缓存在 `plugins/.source-cache/`，跟随列表是 `plugins/.sources.json`。插件从其来源更新；从文件安装的插件，从第一个列出它的来源更新，否则从其 `updates` 字段更新。
 
 ```bash
 python scripts/plugin_source.py my-plugin-1.0.0.pokeplugin -o pokeldn-source.json --name "My plugins" \
@@ -43,9 +43,21 @@ python scripts/plugin_source.py my-plugin-1.0.0.pokeplugin -o pokeldn-source.jso
 
 ### 安全措施
 
-安装界面会标出可能具有破坏性或敏感的操作。运行时的
-审计钩子会阻止常见的破坏性操作。只安装你信任的插件。这两项
-检查都与插件在同一进程中运行。
+两项检查都与插件在同一进程中运行，因此都不是沙箱：专门用来绕过它们的代码（`ctypes`、编译模块）可以做到。只安装你信任的插件。
+
+安装界面会列出对 `.py` 文件的读取所发现的内容：网络使用、其他程序、删除、原生或隐藏代码、它不读取的文件，以及存放密钥、登录信息或随计算机启动的位置的名称。
+
+插件代码运行时，或它启动的线程运行时，审计钩子（`pokeldn/plugin_guard.py`）会拒绝：
+
+| 拒绝 | 例外 |
+|---|---|
+| 更改、移动或删除已有文件 | 插件自己的文件夹、`plugin-data`、它的库、会话、日志和临时文件夹中的除外 |
+| 插件文件夹中的任何更改 | 插件自己的文件夹中的除外 |
+| 在程序随计算机或 shell 启动的位置、`~/.ssh` 中，或作为 pokeldn 的设置或更新添加文件 | |
+| 擦除、格式化、管理员和计划任务命令（`rm`、`diskpart`、`sudo`、`schtasks`、`launchctl`...）、`reg add` 和 `reg delete`、编码的 PowerShell | |
+| 更改 Windows 注册表 | |
+
+工具的脚本是 `.py` 文件。插件的 id 不以点结尾，也不是 Windows 设备名。
 
 ## 制作插件
 
