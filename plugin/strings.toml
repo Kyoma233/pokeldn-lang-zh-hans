@@ -860,6 +860,8 @@
 "games.backing_up_the_save_caed94" = "正在备份存档"
 "games.basic_0e35f6" = "基本"
 "games.board_4816cb" = "开发板"
+"games.board_update_available" = "开发板有可用更新"
+"games.board_update_versions" = "{value0} 已可安装。"
 "games.cancel_19766e" = "取消"
 "games.cancel_retry" = "不要重试"
 "games.choose_prod_keys_in_settings_259956" = "请在“设置”中选择 prod.keys。"
