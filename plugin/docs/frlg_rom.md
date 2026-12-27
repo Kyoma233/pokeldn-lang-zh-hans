@@ -1335,7 +1335,7 @@ HP 位于最低位 [pokemon.c:3250]；`GetBoxMonData` 会原地解密并重新�
 
 | 规则 | 原因 |
 |---|---|
-| 顺序为 turbo、noclip、shiny、ivs、noencounter | turbo 的回调会在其他 hook 处理完该帧后运行 |
+| 顺序为 kanto3d-hook、turbo、noclip、shiny、ivs、noencounter | turbo 的回调会在其他 hook 处理完该帧后运行 |
 | 每个 hook 的数据从 `0x0203FBB4` 起向上放置 | 默认值重叠：`shiny`、`ivs` 和 `noclip` 都在 `0x0203FF80` 保存状态 |
 | `shiny`、`ivs` 和 turbo 的 `overlay` 最多同时使用一个 | 每个都在 `gMain.oamBuffer[120..127]` 和 OBJ 调色板 15 中绘制 |
 | `follower` 单独运行 | 984 字节：与任何其他 hook 一起会超过存档可容纳的 1004 字节 |
