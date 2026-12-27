@@ -567,7 +567,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r gui/requirements.txt
 dotnet build -c Release services/pkhex -warnaserror
-python scripts/build_client.py    # 可选：文件拖放；需要 Flutter
+python scripts/build_client.py    # 可选：文件拖放、连续滚动；需要 Flutter
 python gui/main.py
 ```
 
