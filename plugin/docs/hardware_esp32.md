@@ -209,7 +209,7 @@ Pia payload 是密文且不可压缩。托管板子还会发送每个站点数�
 
 ### 波特率
 
-`POKELDN_ESP32_BAUD` 设置 `open_serial` 切换到的速率，默认为 921600；
+`POKELDN_ESP32_BAUD` 设置 `open_serial` 切换到的速率，默认为 921600（在 macOS 上使用 WCH CH340 桥时为 0，因为切换到 921600 后 macOS 驱动会丢失帧同步）；`0` 保持开发板应答时的速率。
 USB 桥设置限制。在 ELEGOO 板的 CP2102 上 macOS，1500000 承载 149.1 KB/s 无丢失，
 2000000 和 3000000 从不响应 HELLO。
 `tools/ldn/esp32_bench.py --port PORT --bauds LIST` 在每个速率下流式发送 BENCH。
