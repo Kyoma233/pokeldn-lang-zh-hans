@@ -844,6 +844,7 @@
 "failure.baud_switch_failed" = "切换串口速度后开发板没有响应。打开“设置”→“高级设置”→“串口速度”，选择“自动”或“115200”，然后拔下并重新插入开发板。"
 "failure.board_dropped" = "开发板的 USB 连接已断开。请拔下后重新插入并重新开始；若反复出现，请换一条线或换一个 USB 口。"
 "failure.board_silent" = "开发板没有响应。请在“开发板”页面安装 pokeldn 固件，或拔下开发板后重新插入。"
+"failure.incomplete_app" = "此电脑上的 pokeldn 有部分文件缺失或被拦截。请重新下载 pokeldn 并解压整个压缩包；如果再次出现，请检查杀毒软件。"
 "failure.join_failed" = "开发板无法加入主机的网络。请让开发板靠近主机后重新开始。"
 "failure.keys_missing" = "你的 prod.keys 中没有 {value0}。请在“设置”中选择从你的主机导出的 prod.keys。"
 "failure.ldnd_lost" = "会话期间 ldnd.exe 已停止。请确认适配器仍已插入；其输出在“插件”的“无线模块”下。"

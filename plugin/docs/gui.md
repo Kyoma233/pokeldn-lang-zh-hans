@@ -621,7 +621,7 @@ python scripts/build_unicorn.py   # 需要 CMake
 python scripts/pack_app.py
 ```
 
-冻结应用检查验证每个镜像，`flet_drop` 客户端和 Unicorn 被捆绑。版本是 `pokeldn.__version__`，通过 `.github/release-notes.md` 增加，其第一行必须是 `# pokeldn X.Y.Z`（`tests/test_release.py`）。`v*` 标签发布九个文件和 `SHA256SUMS`；只有带连字符的标签是预发布版本。
+冻结应用检查验证每个镜像，`flet_drop` 客户端和 Unicorn 被捆绑。版本是 `pokeldn.__version__`，通过 `.github/release-notes.md` 增加，其第一行必须是 `# pokeldn X.Y.Z`（`tests/test_release.py`）。`v*` 标签发布发行说明中列出的文件和 `SHA256SUMS`；只有带连字符的标签是预发布版本。
 
 应用是 PyInstaller 的单文件夹构建（`pokeldn.app`；一个 `pokeldn` 文件夹，`_internal` 在其他地方）：在 M4 上，游戏页面在 0.7 秒内打开，运行在 0.08 秒内启动。`scripts/pack_app.py` 在 Flet 的 `--onefile` 之后传递 `--onedir`，并设置 `LSBackgroundOnly`，这样只有查看器才有 Dock 图标。
 
