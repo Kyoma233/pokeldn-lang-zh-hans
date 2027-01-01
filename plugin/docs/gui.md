@@ -326,7 +326,7 @@ GTS 页面列出符合物种筛选条件的公开挂单，以及玩家自己的�
 挂单按最新、结束日期、图鉴编号或等级排序。
 异色宝可梦在提供、索要或选择存入时都会带有闪光效果。
 存入操作需要一只合法、未排队的银行宝可梳，存放在 `Documents/pokeldn/GTS` 中并挂出，
-最多可请求三个物种，每个物种可选是否异色，以及一个等级范围。
+最多可请求三个物种，每个物种可选是否异色，以及一个等级范围。等待中的报价上的「收回」会把该报价的宝可梦退回银行。
 应用程序在运行时自动应答挂单（参见 [The GTS](online.md#the-gts)）。
 
 ## 主板与固件
@@ -535,6 +535,8 @@ ESP32-S3 插入 Switch 并通过蓝牙低功耗连接；经典 ESP32 留在电�
 安装文件夹中还含有个人文件时，0.66.8 及更早的版本可能需要手动下载一次。
 macOS 是否在 `/Applications` 中请求应用管理权限没有被测量。
 
+macOS 会把隐私权限（文稿、下载、蓝牙）绑定到应用的指定要求（[TN3127](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements)）。`scripts/pack_app.py` 将其设为 bundle identifier，因此更新后会保留已授予的权限。另一个以该标识符签名的程序也会满足这一要求；只有 Developer ID 证书能排除这种情况。
+
 ## 复制一次交换
 
 交换上的复制按钮会把同一只宝可梦插入为下一次交换。生成的宝可梦会按相同选择再生成一次，因此副本有自己的 PID；晶灿钻石／明亮珍珠会拒绝存档中已有其 PID 的提供。来自文件的宝可梦会按字节原样复制。
@@ -581,47 +583,16 @@ Raspberry Pi OS 添加 piwheels 作为包索引，piwheels 的 `flet_web-1.0.2-p
 
 ## 构建桌面应用
 
-在激活 ESP-IDF v6.1 的情况下，将每个镜像构建到 `gui/firmware`，然后打包：
+在激活 ESP-IDF v6.1 的情况下，将固件镜像构建到 `gui/firmware`，然后打包：
 
 ```sh
-mkdir -p gui/firmware
-OUT="$PWD/gui/firmware"
-cd firmware/esp32
-for t in esp32:radio esp32s2:radio-s2 esp32s3:radio-s3 esp32c3:radio-c3 esp32c6:radio-c6; do
-  chip=${t%%:*}; name=${t#*:}
-  idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" set-target $chip
-  idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" build
-  idf.py -B build/$chip merge-bin -o "$OUT/pokeldn-$name.bin"
-done
-export POKELDN_BLE=1   # Bluetooth images for the iOS app (hardware_esp32.md, Bluetooth)
-DEF="sdkconfig.defaults;sdkconfig.defaults.ble"
-for t in esp32:ble esp32c6:ble-c6; do
-  chip=${t%%:*}; name=${t#*:}
-  idf.py -B build/$name -D SDKCONFIG="$PWD/build/$name/sdkconfig" -D SDKCONFIG_DEFAULTS="$DEF" set-target $chip
-  idf.py -B build/$name -D SDKCONFIG="$PWD/build/$name/sdkconfig" -D SDKCONFIG_DEFAULTS="$DEF" build
-  idf.py -B build/$name merge-bin -o "$OUT/pokeldn-radio-$name.bin"
-done
-unset POKELDN_BLE
-for t in esp32:E32R40T esp32:IDEASPARK19 esp32s3:SZPI esp32s3:STICKS3; do   # the colour screen boards (hardware_esp32.md, The screen)
-  chip=${t%%:*}; name=$(echo ${t#*:} | tr A-Z a-z)
-  POKELDN_DISPLAY=${t#*:} idf.py -B build/$name -D SDKCONFIG="$PWD/build/$name/sdkconfig" set-target $chip
-  POKELDN_DISPLAY=${t#*:} idf.py -B build/$name -D SDKCONFIG="$PWD/build/$name/sdkconfig" build
-  idf.py -B build/$name merge-bin -o "$OUT/pokeldn-radio-$name.bin"
-done
-cd ../pad
-for t in esp32:pad esp32s3:pad-s3; do
-  chip=${t%%:*}; name=${t#*:}
-  idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" set-target $chip
-  idf.py -B build/$chip -D SDKCONFIG="$PWD/build/$chip/sdkconfig" build
-  idf.py -B build/$chip merge-bin -o "$OUT/pokeldn-$name.bin"
-done
-cd ../..
+scripts/build_firmware.sh         # 或指定镜像名：radio-s3、radio-ble、pad-s3……
 python scripts/build_client.py
 python scripts/build_unicorn.py   # 需要 CMake
 python scripts/pack_app.py
 ```
 
-冻结应用检查验证每个镜像，`flet_drop` 客户端和 Unicorn 被捆绑。版本是 `pokeldn.__version__`，通过 `.github/release-notes.md` 增加，其第一行必须是 `# pokeldn X.Y.Z`（`tests/test_release.py`）。`v*` 标签发布发行说明中列出的文件和 `SHA256SUMS`；只有带连字符的标签是预发布版本。
+冻结应用检查验证每个镜像，`flet_drop` 客户端和 Unicorn 被捆绑。版本是 `pokeldn.__version__`，通过 `.github/release-notes.md` 增加，其第一行必须是 `# pokeldn X.Y.Z`（`tests/test_release.py`）。`v*` 标签会在其提交通过 Check 后，发布发行说明中列出的文件和 `SHA256SUMS`；只有带连字符的标签是预发布版本。该流程会从 main 在源码变更时填充的缓存中取用固件、Flet 客户端和 Unicorn，缺少的再构建。当 GitHub 没有空闲的 arm64 Mac 时，其上的两个任务会在 15 分钟后失败：重新运行失败的任务。
 
 应用是 PyInstaller 的单文件夹构建（`pokeldn.app`；一个 `pokeldn` 文件夹，`_internal` 在其他地方）：在 M4 上，游戏页面在 0.7 秒内打开，运行在 0.08 秒内启动。`scripts/pack_app.py` 在 Flet 的 `--onefile` 之后传递 `--onedir`，并设置 `LSBackgroundOnly`，这样只有查看器才有 Dock 图标。
 
